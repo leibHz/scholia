@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scholia — assistente de estudos</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Scholia</h1>
+    <p class="subtitle">Envie apostilas, slides e anotações em PDF e pergunte sobre o conteúdo.</p>
+  </header>
+
+  <div id="outdated-banner" class="banner hidden">
+    <p id="outdated-text"></p>
+    <button id="btn-reindex" class="btn btn-primary" type="button">Reindexar documentos</button>
+  </div>
+
+  <main class="layout">
+    <section class="panel panel-docs">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button"
+           aria-label="Enviar PDFs: arraste ou clique para escolher">
+        <p class="dz-title">Arraste PDFs aqui</p>
+        <p class="dz-hint">ou clique para escolher arquivos</p>
+        <input type="file" id="file-input" accept="application/pdf,.pdf" multiple hidden>
+      </div>
+      <div id="upload-status" class="upload-status" aria-live="polite"></div>
+
+      <div class="section-head">
+        <h2 class="section-title">Documentos</h2>
+        <div class="section-actions">
+          <button id="btn-select-all" class="btn-link" type="button">Todos</button>
+          <button id="btn-select-none" class="btn-link" type="button">Nenhum</button>
+        </div>
+      </div>
+      <ul id="doc-list" class="doc-list"></ul>
+      <p id="doc-empty" class="empty hidden">Nenhum documento enviado.</p>
+    </section>
+
+    <section class="panel panel-chat">
+      <div class="chat-header">
+        <div class="chat-heading">
+          <h2 id="chat-title" class="chat-title">Nova conversa</h2>
+          <p id="chat-scope" class="chat-scope"></p>
+        </div>
+        <div class="chat-actions">
+          <button id="btn-sessions" class="btn" type="button">Conversas</button>
+          <button id="btn-new-chat" class="btn" type="button">Nova conversa</button>
+        </div>
+      </div>
+      <div id="index-status" class="banner hidden" aria-live="polite">
+        <p id="index-status-text"></p>
+      </div>
+      <div id="chat-messages" class="messages" aria-live="polite"></div>
+      <form id="chat-form" class="chat-form">
+        <textarea id="chat-input" rows="2" maxlength="16000"
+                  placeholder="Pergunte algo sobre seus documentos..."></textarea>
+        <button id="btn-send" class="btn btn-primary" type="submit">Enviar</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="sessions-modal" class="modal hidden" role="dialog" aria-modal="true"
+       aria-labelledby="sessions-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="sessions-title">Conversas anteriores</h2>
+        <button id="sessions-close" class="btn" type="button">Fechar</button>
+      </div>
+      <p id="sessions-status" class="modal-status" aria-live="polite"></p>
+      <ul id="sessions-list" class="session-list"></ul>
+      <p id="sessions-empty" class="empty hidden">Nenhuma conversa salva ainda.</p>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

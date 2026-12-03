@@ -1,0 +1,11 @@
+# segredos e ambiente
+.env
+
+# dados de runtime
+data/
+
+# caches e artefatos
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/

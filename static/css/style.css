@@ -1,0 +1,455 @@
+/* Scholia — estilo plano, escuro, sem gradientes nem sombras pesadas.
+   Cores em :root para facilitar ajustes. */
+
+:root {
+  --bg: #0d0d0d;
+  --surface: #171717;
+  --border: #2a2a2a;
+  --text: #e5e5e5;
+  --text-2: #9a9a9a;
+  --accent: #e0352b;
+  --accent-ink: #ffffff;
+  --danger: #e0352b;
+  --radius: 6px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* ------------------------------ topo ------------------------------ */
+
+.topbar {
+  padding: 18px 24px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+/* ----------------------------- banner ----------------------------- */
+
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 16px 24px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  color: var(--text);
+  background: var(--surface);
+}
+
+.banner p { margin: 0; font-size: 13.5px; }
+.banner.hidden { display: none; }
+
+/* ----------------------------- layout ----------------------------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 380px) 1fr;
+  gap: 20px;
+  padding: 20px 24px;
+  height: calc(100vh - 90px);
+  min-height: 480px;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .panel { min-height: 320px; }
+  .panel-chat { height: 70vh; }
+}
+
+/* --------------------------- documentos --------------------------- */
+
+.dropzone {
+  margin: 16px 16px 8px;
+  padding: 22px 14px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+  cursor: pointer;
+}
+
+.dropzone:hover, .dropzone:focus, .dropzone.dragover {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.dz-title { margin: 0; font-weight: 600; }
+.dz-hint { margin: 4px 0 0; color: var(--text-2); font-size: 12.5px; }
+
+.upload-status {
+  margin: 0 16px 8px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  min-height: 18px;
+  overflow-wrap: anywhere;
+}
+.upload-status.error { color: var(--danger); }
+
+.section-title {
+  margin: 10px 16px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.doc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 16px 16px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.doc-item {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 10px 16px 8px;
+}
+.section-head .section-title { margin: 0; }
+.section-actions { display: flex; gap: 12px; }
+
+.btn-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.btn-link:hover { color: var(--text); }
+
+.doc-title { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.doc-use { display: flex; padding-top: 2px; }
+.doc-use input { margin: 0; accent-color: var(--accent); cursor: pointer; }
+.doc-use input:disabled { cursor: not-allowed; }
+
+.doc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.doc-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.btn-icon {
+  background: none;
+  border: 1px solid transparent;
+  color: var(--text-2);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: inherit;
+}
+.btn-icon:hover { color: var(--danger); border-color: var(--border); }
+
+.doc-meta {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.status { font-weight: 600; }
+.status-pronto { color: var(--text); }
+.status-processando { color: var(--text-2); }
+.status-erro, .status-desatualizado { color: var(--danger); }
+
+.doc-error {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+
+.doc-notes { margin-top: 6px; display: grid; gap: 3px; }
+.doc-note { font-size: 12px; color: var(--text-2); overflow-wrap: anywhere; }
+.doc-note.warning { color: var(--danger); }
+
+.doc-stage { margin-top: 6px; font-size: 12px; color: var(--text-2); }
+.doc-stage.ready { color: var(--text); }
+.progress { margin-top: 6px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.progress > span { display: block; height: 100%; background: var(--accent); transition: width 0.3s ease; }
+
+.empty { color: var(--text-2); font-size: 13px; padding: 0 16px 16px; }
+.hidden { display: none !important; }
+
+/* ------------------------------ chat ------------------------------ */
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.chat-heading { min-width: 0; }
+.chat-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-scope { margin: 2px 0 0; font-size: 12px; color: var(--text-2); }
+.chat-scope.warning { color: var(--danger); }
+.chat-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.chat-actions .btn { padding: 6px 12px; font-size: 13px; }
+
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.msg { max-width: 86%; }
+.msg-user { align-self: flex-end; }
+.msg-assistant { align-self: flex-start; }
+
+.msg-bubble {
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font-size: 14px;
+}
+
+.msg-user .msg-bubble { border-color: var(--border); background: var(--surface); }
+
+.msg-error {
+  color: var(--danger);
+  font-size: 13px;
+  align-self: flex-start;
+  overflow-wrap: anywhere;
+}
+
+.cursor {
+  display: inline-block;
+  width: 8px;
+  height: 15px;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--accent);
+  animation: blink 1s steps(2, start) infinite;
+}
+
+@keyframes blink { to { visibility: hidden; } }
+
+/* ----------------------------- fontes ----------------------------- */
+
+.sources { margin-top: 8px; }
+
+.sources-title {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.source {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 6px;
+  padding: 8px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12.5px;
+}
+
+.source:hover { border-color: var(--text-2); }
+
+.source-ref { font-weight: 600; margin-right: 6px; }
+.source-snippet { color: var(--text-2); overflow-wrap: anywhere; }
+
+/* --------------------------- formulários -------------------------- */
+
+.chat-form {
+  display: flex;
+  gap: 10px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+}
+
+#chat-input {
+  flex: 1;
+  resize: none;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+#chat-input:focus { outline: none; border-color: var(--text-2); }
+
+.btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-primary:hover { filter: brightness(1.1); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn:hover:not(:disabled):not(.btn-primary) { border-color: var(--text-2); }
+
+/* ------------------------------ modal ------------------------------ */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.65);
+}
+.modal.hidden { display: none; }
+
+.modal-card {
+  width: min(560px, 100%);
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-head h2 { margin: 0; font-size: 15px; }
+
+.modal-status { margin: 0; padding: 8px 16px 0; font-size: 12.5px; color: var(--danger); }
+.modal-status:empty { display: none; }
+
+.session-list { list-style: none; margin: 0; padding: 8px; overflow-y: auto; }
+.session-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+}
+.session-item:hover { border-color: var(--border); }
+.session-item.active { border-color: var(--accent); }
+
+.session-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  background: none;
+  border: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.session-title {
+  max-width: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.session-meta { font-size: 12px; color: var(--text-2); }
+
+/* ----------------------------- scroll ----------------------------- */
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
