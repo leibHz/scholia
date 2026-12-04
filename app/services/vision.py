@@ -17,21 +17,21 @@ from openai import AsyncOpenAI
 
 log = logging.getLogger("scholia.vision")
 
-NO_FIGURES_MARKER = "SEM_FIGURAS"
+NO_FIGURES_MARKER = "NO_FIGURES"
 
 PROMPT_FIGURES = (
-    "Esta é uma página de material de estudo. Ignore o texto corrido, que já foi "
-    "extraído. Descreva apenas figuras, gráficos, diagramas, tabelas e fórmulas que "
-    "contenham informação. Para gráficos e tabelas, registre rótulos e valores. "
-    "Responda em português do Brasil, em texto simples, sem comentários sobre a imagem. "
-    f"Se não houver elementos visuais relevantes, responda exatamente: {NO_FIGURES_MARKER}"
+    "This is a page from study material. Ignore the running text because it has already "
+    "been extracted. Describe only figures, charts, diagrams, tables, and formulas that "
+    "contain information. For charts and tables, record labels and values. Respond in "
+    "English, in plain text, without commenting on the image itself. If there are no "
+    f"relevant visual elements, respond exactly: {NO_FIGURES_MARKER}"
 )
 
 PROMPT_TRANSCRIBE = (
-    "Esta é uma página de material de estudo sem texto selecionável. Transcreva fielmente "
-    "todo o texto da página, em português do Brasil, em texto simples, mantendo a ordem de "
-    "leitura. Para figuras, gráficos e tabelas, acrescente entre colchetes uma descrição "
-    "curta com os dados relevantes. Não acrescente comentários."
+    "This is a page from study material without selectable text. Faithfully transcribe "
+    "all text on the page in its original language, using plain text and preserving the "
+    "reading order. Do not translate the source text. For figures, charts, and tables, "
+    "add a short English description in brackets with the relevant data. Do not add comments."
 )
 
 
@@ -87,13 +87,13 @@ class VisionClient:
 
 def _friendly_error(exc: Exception, base_url: str) -> str:
     if isinstance(exc, openai.AuthenticationError):
-        return f"chave do modelo de visão recusada por {base_url}"
+        return f"Vision model API key rejected by {base_url}"
     if isinstance(exc, (openai.APIConnectionError, openai.APITimeoutError)):
-        return f"sem conexão com o modelo de visão em {base_url}"
+        return f"Could not connect to the vision model at {base_url}"
     if isinstance(exc, openai.NotFoundError):
-        return "modelo de visão não encontrado (verifique VISION_MODEL)"
+        return "Vision model not found (check VISION_MODEL)"
     if isinstance(exc, openai.RateLimitError):
-        return "limite de requisições do modelo de visão atingido"
+        return "Vision model request rate limit reached"
     if isinstance(exc, openai.BadRequestError):
-        return "modelo recusou a imagem (ele aceita imagens de entrada?)"
-    return f"erro no modelo de visão ({type(exc).__name__})"
+        return "The model rejected the image (does it accept image input?)"
+    return f"Vision model error ({type(exc).__name__})"
