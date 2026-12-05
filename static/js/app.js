@@ -1,5 +1,5 @@
-/* Scholia — frontend em JavaScript puro.
-   Painel esquerdo: upload + documentos. Painel direito: chat com SSE. */
+/* Scholia — frontend in vanilla JavaScript.
+   Left panel: upload + documents. Right panel: chat with SSE. */
 
 "use strict";
 
@@ -35,14 +35,14 @@ function el(tag, className, text) {
 async function readError(resp) {
   try {
     const body = await resp.json();
-    if (body && body.error) return `${body.error.message} (código: ${body.error.code})`;
-  } catch (e) { /* resposta sem corpo JSON */ }
-  return `Erro HTTP ${resp.status}`;
+    if (body && body.error) return `${body.error.message} (code: ${body.error.code})`;
+  } catch (e) { /* response without a JSON body */ }
+  return `HTTP error ${resp.status}`;
 }
 
 function formatDate(iso) {
   try {
-    return new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+    return new Date(iso).toLocaleString("en-US", { dateStyle: "short", timeStyle: "short" });
   } catch (e) {
     return iso;
   }
@@ -53,7 +53,7 @@ function formatSize(bytes) {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
-/* --------------------------- documentos ------------------------------ */
+/* ----------------------------- documents ----------------------------- */
 
 // Loads the document list. Returns true when it differs from the last load.
 async function fetchDocuments() {
@@ -71,7 +71,7 @@ async function fetchDocuments() {
     renderDocuments();
     return true;
   } catch (e) {
-    /* servidor fora do ar: mantém a lista atual */
+    /* server offline: keep the current list */
     return false;
   }
 }
@@ -105,6 +105,13 @@ function renderDocuments() {
   schedulePolling();
 }
 
+const STATUS_LABELS = {
+  processando: "Processing",
+  pronto: "Ready",
+  erro: "Error",
+  desatualizado: "Outdated",
+};
+
 function renderDocumentItem(doc) {
   const item = el("li", "doc-item");
 
@@ -119,25 +126,26 @@ function renderDocumentItem(doc) {
   box.dataset.docId = doc.id;
   box.disabled = doc.status !== "pronto";
   box.checked = !box.disabled && isSelected(doc.id);
-  box.setAttribute("aria-label", `Usar "${doc.filename}" nesta conversa`);
-  if (box.disabled) box.title = "Disponível quando o documento ficar pronto";
+  box.setAttribute("aria-label", `Use "${doc.filename}" in this conversation`);
+  if (box.disabled) box.title = "Available when the document is ready";
   box.addEventListener("change", () => toggleDocument(doc, box.checked));
   use.appendChild(box);
   title.appendChild(use);
   title.appendChild(el("span", "doc-name", doc.filename));
   head.appendChild(title);
 
-  const remove = el("button", "btn-icon", "Excluir");
+  const remove = el("button", "btn-icon", "Delete");
   remove.type = "button";
   remove.addEventListener("click", () => deleteDocument(doc));
   head.appendChild(remove);
   item.appendChild(head);
 
   const meta = el("div", "doc-meta");
-  const status = el("span", `status status-${doc.status}`, doc.status);
+  const statusLabel = STATUS_LABELS[doc.status] || doc.status;
+  const status = el("span", `status status-${doc.status}`, statusLabel);
   meta.appendChild(status);
-  if (doc.pages) meta.appendChild(el("span", "", `${doc.pages} pág.`));
-  if (doc.chunk_count) meta.appendChild(el("span", "", `${doc.chunk_count} trechos`));
+  if (doc.pages) meta.appendChild(el("span", "", `${doc.pages} page(s)`));
+  if (doc.chunk_count) meta.appendChild(el("span", "", `${doc.chunk_count} chunks`));
   meta.appendChild(el("span", "", `${formatSize(doc.size_bytes)} · ${formatDate(doc.uploaded_at)}`));
   item.appendChild(meta);
 
@@ -167,7 +175,7 @@ const MAX_LISTED_PAGES = 12;
 function formatPageList(pages) {
   const shown = pages.slice(0, MAX_LISTED_PAGES).join(", ");
   const rest = pages.length - MAX_LISTED_PAGES;
-  return rest > 0 ? `${shown} e mais ${rest}` : shown;
+  return rest > 0 ? `${shown} and ${rest} more` : shown;
 }
 
 // Turns the extraction report (OCR and vision per page) into short notes for the list.
@@ -178,17 +186,17 @@ function extractionNotes(report) {
   if (missing.length) {
     notes.push({
       warning: true,
-      text: `Sem texto em ${missing.length} de ${report.pages} página(s): ${formatPageList(missing)}. Essas páginas não entram na busca.`,
+      text: `No text on ${missing.length} of ${report.pages} page(s): ${formatPageList(missing)}. These pages are excluded from search.`,
     });
   }
   if (report.from_ocr) {
-    notes.push({ warning: false, text: `OCR aplicado em ${report.from_ocr} página(s).` });
+    notes.push({ warning: false, text: `OCR applied to ${report.from_ocr} page(s).` });
   }
   if (report.from_vision) {
-    notes.push({ warning: false, text: `Modelo de visão transcreveu ${report.from_vision} página(s).` });
+    notes.push({ warning: false, text: `Vision model transcribed ${report.from_vision} page(s).` });
   }
   if (report.figures_described) {
-    notes.push({ warning: false, text: `Figuras descritas em ${report.figures_described} página(s).` });
+    notes.push({ warning: false, text: `Figures described on ${report.figures_described} page(s).` });
   }
   for (const warning of report.warnings || []) {
     notes.push({ warning: true, text: warning });
@@ -197,36 +205,36 @@ function extractionNotes(report) {
 }
 
 const STAGE_LABELS = {
-  iniciando: "Iniciando",
-  extraindo: "Extraindo texto",
-  gerando_embeddings: "Gerando embeddings",
-  gravando: "Salvando no índice",
+  iniciando: "Starting",
+  extraindo: "Extracting text",
+  gerando_embeddings: "Generating embeddings",
+  gravando: "Saving to the index",
 };
 
 // What the user should read under a document: the current stage, its progress,
 // or the moment it became available for questions.
 function stageInfo(doc) {
   if (doc.status === "processando") {
-    const label = STAGE_LABELS[doc.stage] || "Processando";
+    const label = STAGE_LABELS[doc.stage] || "Processing";
     const current = doc.progress_current;
     const total = doc.progress_total;
     if (doc.stage === "extraindo" && total) {
-      return { text: `${label}: página ${current} de ${total}`, ratio: current / total };
+      return { text: `${label}: page ${current} of ${total}`, ratio: current / total };
     }
     if (doc.stage === "gerando_embeddings" && total) {
-      return { text: `${label}: ${current} de ${total} trechos`, ratio: current / total };
+      return { text: `${label}: ${current} of ${total} chunks`, ratio: current / total };
     }
     return { text: `${label}...`, ratio: null };
   }
   if (doc.status === "pronto" && doc.indexed_at) {
     return {
-      text: `Disponível para perguntas desde ${formatDate(doc.indexed_at)}`,
+      text: `Available for questions since ${formatDate(doc.indexed_at)}`,
       ratio: null,
       ready: true,
     };
   }
   if (doc.status === "desatualizado") {
-    return { text: "Fora da busca até ser reindexado", ratio: null };
+    return { text: "Excluded from search until reindexed", ratio: null };
   }
   return null;
 }
@@ -246,9 +254,9 @@ function announceTransitions(previous) {
     const before = previous.get(doc.id);
     if (!before || before === doc.status) continue;
     if (doc.status === "pronto") {
-      showUploadStatus(`${doc.filename} está disponível para perguntas.`, false);
+      showUploadStatus(`${doc.filename} is available for questions.`, false);
     } else if (doc.status === "erro") {
-      showUploadStatus(`${doc.filename}: ${doc.error_message || "falhou ao processar"}`, true);
+      showUploadStatus(`${doc.filename}: ${doc.error_message || "processing failed"}`, true);
     }
   }
 }
@@ -263,9 +271,9 @@ function renderIndexStatus() {
     return;
   }
   const note = ready.length
-    ? "As perguntas usam só os documentos já prontos."
-    : "Nenhum documento está pronto ainda: aguarde antes de perguntar.";
-  $("index-status-text").textContent = `Indexando ${processing.length} documento(s). ${note}`;
+    ? "Questions use only documents that are already ready."
+    : "No documents are ready yet: wait before asking questions.";
+  $("index-status-text").textContent = `Indexing ${processing.length} document(s). ${note}`;
   banner.classList.remove("hidden");
 }
 
@@ -277,8 +285,8 @@ function renderOutdatedBanner(outdated) {
   }
   const names = outdated.map((d) => d.filename).join(", ");
   $("outdated-text").textContent =
-    `Alguns documentos estão desatualizados (o modelo/perfil de embeddings mudou): ${names}. ` +
-    "A busca fica desativada neles até a reindexação.";
+    `Some documents are outdated (the embedding model/profile changed): ${names}. ` +
+    "Search is disabled for them until they are reindexed.";
   banner.classList.remove("hidden");
 }
 
@@ -335,7 +343,7 @@ function onVisibilityChange() {
 document.addEventListener("visibilitychange", onVisibilityChange);
 
 async function deleteDocument(doc) {
-  if (!window.confirm(`Excluir "${doc.filename}"? Os trechos indexados também serão removidos.`)) {
+  if (!window.confirm(`Delete "${doc.filename}"? The indexed chunks will also be removed.`)) {
     return;
   }
   try {
@@ -344,7 +352,7 @@ async function deleteDocument(doc) {
     await fetchDocuments();
     await refreshSessionScope();
   } catch (e) {
-    showUploadStatus(`Falha ao excluir: ${e.message}`, true);
+    showUploadStatus(`Failed to delete: ${e.message}`, true);
   }
 }
 
@@ -357,7 +365,7 @@ async function uploadFiles(fileList) {
   const form = new FormData();
   for (const file of files) form.append("files", file, file.name);
 
-  showUploadStatus(`Enviando ${files.length} arquivo(s)...`, false);
+  showUploadStatus(`Uploading ${files.length} file(s)...`, false);
   try {
     const resp = await fetch("/documents", { method: "POST", body: form });
     const data = await resp.json().catch(() => ({}));
@@ -368,12 +376,12 @@ async function uploadFiles(fileList) {
     }
     if ((data.documents || []).length) {
       showUploadStatus(
-        `${data.documents.length} arquivo(s) aceito(s). Processando...`, false
+        `${data.documents.length} file(s) accepted. Processing...`, false
       );
     }
     await fetchDocuments();
   } catch (e) {
-    showUploadStatus(`Falha no envio: ${e.message}`, true);
+    showUploadStatus(`Upload failed: ${e.message}`, true);
   }
 }
 
@@ -432,7 +440,7 @@ async function setScope(ids) {
       });
       state.session = data.session;
     } catch (e) {
-      showUploadStatus(`Não foi possível salvar a seleção: ${e.message}`, true);
+      showUploadStatus(`Could not save the selection: ${e.message}`, true);
     } finally {
       state.scopeBusy = false;
     }
@@ -463,7 +471,7 @@ async function refreshSessionScope() {
 }
 
 function renderChatHeader() {
-  const title = state.session && state.session.title ? state.session.title : "Nova conversa";
+  const title = state.session && state.session.title ? state.session.title : "New chat";
   $("chat-title").textContent = title;
   $("chat-title").title = title;
 
@@ -472,14 +480,14 @@ function renderChatHeader() {
   let text;
   let warn = false;
   if (!ready) {
-    text = "Nenhum documento pronto.";
+    text = "No documents ready.";
   } else if (scope === null) {
-    text = `Usando todos os documentos (${ready}).`;
+    text = `Using all documents (${ready}).`;
   } else if (selectedCount() === 0) {
-    text = "Nenhum documento selecionado.";
+    text = "No documents selected.";
     warn = true;
   } else {
-    text = `Usando ${selectedCount()} de ${ready} documentos.`;
+    text = `Using ${selectedCount()} of ${ready} documents.`;
   }
   $("chat-scope").textContent = text;
   $("chat-scope").classList.toggle("warning", warn);
@@ -528,7 +536,7 @@ async function loadSessionsList() {
   } catch (e) {
     failed = true;
     state.sessions = [];
-    status.textContent = `Não foi possível carregar as conversas: ${e.message}`;
+    status.textContent = `Could not load conversations: ${e.message}`;
   }
   const list = $("sessions-list");
   list.innerHTML = "";
@@ -537,9 +545,9 @@ async function loadSessionsList() {
 }
 
 function sessionScopeLabel(session) {
-  if (session.document_ids === null) return "Todos os documentos";
+  if (session.document_ids === null) return "All documents";
   const count = session.document_ids.length;
-  return count === 1 ? "1 documento" : `${count} documentos`;
+  return count === 1 ? "1 document" : `${count} documents`;
 }
 
 function renderSessionItem(session) {
@@ -548,16 +556,16 @@ function renderSessionItem(session) {
 
   const open = el("button", "session-open");
   open.type = "button";
-  open.appendChild(el("span", "session-title", session.title || "Conversa sem título"));
-  const messages = session.message_count === 1 ? "1 mensagem" : `${session.message_count} mensagens`;
+  open.appendChild(el("span", "session-title", session.title || "Untitled conversation"));
+  const messages = session.message_count === 1 ? "1 message" : `${session.message_count} messages`;
   open.appendChild(
     el("span", "session-meta", `${formatDate(session.updated_at)} · ${messages} · ${sessionScopeLabel(session)}`)
   );
   open.addEventListener("click", () => openSession(session.id));
 
-  const remove = el("button", "btn-icon", "Excluir");
+  const remove = el("button", "btn-icon", "Delete");
   remove.type = "button";
-  remove.setAttribute("aria-label", `Excluir a conversa "${session.title || "sem título"}"`);
+  remove.setAttribute("aria-label", `Delete the conversation "${session.title || "untitled"}"`);
   remove.addEventListener("click", () => deleteSession(session));
 
   item.appendChild(open);
@@ -575,20 +583,20 @@ async function openSession(id) {
     closeSessionsModal();
     $("chat-input").focus();
   } catch (e) {
-    $("sessions-status").textContent = `Não foi possível abrir a conversa: ${e.message}`;
+    $("sessions-status").textContent = `Could not open the conversation: ${e.message}`;
   }
 }
 
 async function deleteSession(session) {
-  const name = session.title || "sem título";
-  if (!window.confirm(`Excluir a conversa "${name}"? As mensagens serão removidas.`)) return;
+  const name = session.title || "untitled";
+  if (!window.confirm(`Delete the conversation "${name}"? Its messages will be removed.`)) return;
   try {
     const resp = await fetch(`/sessions/${session.id}`, { method: "DELETE" });
     if (!resp.ok) throw new Error(await readError(resp));
     if (state.session && state.session.id === session.id) resetChat();
     await loadSessionsList();
   } catch (e) {
-    $("sessions-status").textContent = `Falha ao excluir: ${e.message}`;
+    $("sessions-status").textContent = `Failed to delete: ${e.message}`;
   }
 }
 
@@ -628,7 +636,7 @@ function trapFocus(event) {
 
 async function sendQuestion(question) {
   if (noDocumentSelected()) {
-    showUploadStatus("Selecione ao menos um documento para perguntar.", true);
+    showUploadStatus("Select at least one document to ask a question.", true);
     return;
   }
   setStreaming(true);
@@ -650,7 +658,7 @@ async function sendQuestion(question) {
       state.session = data.session;
     }
   } catch (e) {
-    showChatError(`Não foi possível iniciar a conversa: ${e.message}`);
+    showChatError(`Could not start the conversation: ${e.message}`);
     $("chat-input").value = question;
     setStreaming(false);
     return;
@@ -728,17 +736,17 @@ async function streamChat(payload) {
         } else if (event.event === "session") {
           applySessionEvent(event.data);
         } else if (event.event === "error") {
-          errorMessage = event.data.message || "erro desconhecido";
+          errorMessage = event.data.message || "unknown error";
         }
         // "done" only ends the stream
       }
     }
   } catch (e) {
-    errorMessage = `Falha na conexão: ${e.message}`;
+    errorMessage = `Connection failed: ${e.message}`;
   }
 
   cursor.remove();
-  if (!text.trim() && !errorMessage) errorMessage = "O modelo não devolveu texto.";
+  if (!text.trim() && !errorMessage) errorMessage = "The model returned no text.";
   if (!text.trim()) {
     wrap.remove(); // no empty bubble is left behind
     $("chat-input").value = payload.question; // nothing was saved, so the question can be sent again
@@ -759,7 +767,7 @@ function renderStreamingText(bubble, cursor, text) {
 
 function renderSources(sources) {
   const box = el("div", "sources");
-  box.appendChild(el("p", "sources-title", `Fontes (${sources.length})`));
+  box.appendChild(el("p", "sources-title", `Sources (${sources.length})`));
   for (const source of sources) {
     const button = el("button", "source");
     button.type = "button";
@@ -811,7 +819,7 @@ function scrollChat() {
   messages.scrollTop = messages.scrollHeight;
 }
 
-/* ---------------------------- eventos ------------------------------- */
+/* ------------------------------ events ------------------------------ */
 
 document.addEventListener("DOMContentLoaded", () => {
   const dropzone = $("dropzone");
@@ -845,7 +853,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   $("btn-reindex").addEventListener("click", async () => {
-    showUploadStatus("Reindexando documentos...", false);
+    showUploadStatus("Reindexing documents...", false);
     try {
       const resp = await fetch("/documents/reindex", {
         method: "POST",
@@ -855,12 +863,12 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!resp.ok) throw new Error(await readError(resp));
       const data = await resp.json();
       showUploadStatus(
-        data.total ? `${data.total} documento(s) na fila de reindexação.` : "Nada para reindexar.",
+        data.total ? `${data.total} document(s) queued for reindexing.` : "Nothing to reindex.",
         false
       );
       await fetchDocuments();
     } catch (e) {
-      showUploadStatus(`Falha na reindexação: ${e.message}`, true);
+      showUploadStatus(`Reindexing failed: ${e.message}`, true);
     }
   });
 

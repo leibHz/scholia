@@ -1,6 +1,6 @@
 # Architecture
 
-Scholia is a retrieval-augmented generation (RAG) application that runs locally. A user uploads PDFs and asks questions. The system answers in Portuguese using only the document text and cites the file and page of each claim.
+Scholia is a retrieval-augmented generation (RAG) application that runs locally. A user uploads PDFs and asks questions. The system answers in the language of the user's most recent message, using only the document text and citing the file and page of each claim.
 
 ## Overview
 

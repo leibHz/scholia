@@ -195,12 +195,19 @@ class TestInfra:
     def test_pagina_inicial(self, client):
         resp = client.get("/")
         assert resp.status_code == 200
-        assert "Scholia" in resp.text
+        assert '<html lang="en">' in resp.text
+        assert "Scholia — study assistant" in resp.text
+        assert "New chat" in resp.text
         assert "text/html" in resp.headers["content-type"]
 
     def test_estaticos(self, client):
         assert client.get("/static/css/style.css").status_code == 200
-        assert client.get("/static/js/app.js").status_code == 200
+        response = client.get("/static/js/app.js")
+        assert response.status_code == 200
+        assert 'toLocaleString("en-US"' in response.text
+        assert "`Sources (${sources.length})`" in response.text
+        assert 'pronto: "Ready"' in response.text
+        assert "STATUS_LABELS[doc.status] || doc.status" in response.text
 
     def test_formato_unico_de_erro(self, client):
         resp = client.get("/documents/nao-existe")

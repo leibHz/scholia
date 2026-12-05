@@ -106,16 +106,16 @@ Putting the restriction in the prompt would only ask the model to behave. The re
 `/chat` answers HTTP 409 and the interface blocks the send with a message. Searching everything when the user selected nothing would be the opposite of what they asked for.
 
 **The page does not reopen the last conversation by itself.**
-A reload starts a new conversation, and the "Conversas" dialog lists the saved ones. Reopening automatically was left out on purpose: it is easy to add, and the first version should do exactly what was asked.
+A reload starts a new conversation, and the "Conversations" dialog lists the saved ones. Reopening automatically was left out on purpose: it is easy to add, and the first version should do exactly what was asked.
 
 **Streaming over SSE with `session`, `token`, `sources`, `error`, and `done` events.**
 The browser's `EventSource` cannot send POST requests, so the interface reads the stream with `fetch` and a `ReadableStream`. If the client disconnects, the generator is cancelled and the model stream is closed in a `finally` block.
 
 **A strict system prompt.**
-Free models were seen answering "capital of Australia" from memory. The prompt forbids using outside knowledge, even for trivial questions. It requires the exact sentence "Não encontrei isso nos documentos enviados." when the answer is missing, and it asks for plain text, because the interface does not render Markdown.
+Free models were seen answering "capital of Australia" from memory. The prompt forbids using outside knowledge, even for trivial questions. When the answer is missing, it requires the model to say so in the language of the user's most recent message rather than prescribing a fixed Portuguese sentence. It also asks for plain text because the interface does not render Markdown.
 
-**The chat agent has no automated tests right now.**
-The tests used a fake LLM to script tool calls and streams. That fake was removed on purpose, because the project should not depend on fake model behavior. The agent loop and the saving of an exchange in `/chat` are covered only by manual checks, using the `curl` examples in [RUNNING.md](RUNNING.md). Everything around them is tested: the session service, the document scope in the retriever, and the routes that fail before any model call (unknown session, empty scope). Recreating the coverage with a real local model in a separate script is a reasonable next step.
+**The full chat agent loop has no automated end-to-end tests right now.**
+The tests used a fake LLM to script tool calls and streams. That fake was removed on purpose, because the project should not depend on fake model behavior. The AI language and tool contracts have focused tests, but the complete agent loop and the saving of an exchange in `/chat` are covered only by manual checks, using the `curl` examples in [RUNNING.md](RUNNING.md). Everything around them is tested: the session service, the document scope in the retriever, and the routes that fail before any model call (unknown session, empty scope). Recreating the end-to-end coverage with a real local model in a separate script is a reasonable next step.
 
 ## Frontend
 

@@ -1,6 +1,6 @@
 # Scholia
 
-Scholia is a study assistant for your own material. You upload PDFs such as textbooks, slides, and lecture notes, then ask questions in Portuguese. The answers come only from those files, and each claim cites the file and page it came from, like `[apostila.pdf, p. 12]`. If the answer is not in the documents, Scholia says so instead of guessing.
+Scholia is a study assistant for your own material. You upload PDFs such as textbooks, slides, and lecture notes, then ask questions in your preferred language. Answers follow the language of your most recent message and come only from those files. Each claim cites the file and page it came from, like `[textbook.pdf, p. 12]`. If the answer is not in the documents, Scholia says so instead of guessing.
 
 It works with any OpenAI-compatible provider, selected by base URL. You can run everything locally with no internet access, or mix a cloud chat model with local embeddings.
 
@@ -62,7 +62,7 @@ The complete list is in `.env.example`, and each option is explained in [docs/RU
 python -m pytest tests/ -v
 ```
 
-The suite has 120 tests and none of them calls a remote model. Embeddings in the tests come from a deterministic fake. The OCR tests run the real local RapidOCR engine and are skipped automatically if it is not installed. Sessions, the document scope, and the session routes are tested. The chat agent loop itself has no automated tests at the moment. Check it with the `curl` examples in [docs/RUNNING.md](docs/RUNNING.md). The reason is explained in [docs/DECISIONS.md](docs/DECISIONS.md).
+The suite has 126 tests and none of them calls a remote model. Embeddings in the tests come from a deterministic fake. The OCR tests run the real local RapidOCR engine and are skipped automatically if it is not installed. Sessions, the document scope, session routes, and AI language/tool contracts are tested. The full chat agent loop itself has no automated end-to-end tests at the moment. Check it with the `curl` examples in [docs/RUNNING.md](docs/RUNNING.md). The reason is explained in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Documentation
 

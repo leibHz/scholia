@@ -1,6 +1,6 @@
 # English Localization Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Make the frontend and AI-facing text English while making chat answers follow the user's current language.
 
@@ -38,25 +38,25 @@
 - Produces: `TOOL_NAME == "search_documents"`; tool arguments `query` and `document_id`; tool payload keys `results`, `total`, `warning`, and `error`.
 - Preserves: `ChatAgent.stream(...)`, `VisionClient.describe(...)`, citation syntax, and source objects.
 
-- [ ] **Step 1: Write failing localization contract tests**
+- [x] **Step 1: Write failing localization contract tests**
 
 Add tests asserting that `SYSTEM_PROMPT` requires the language of the user's most recent message and contains no Brazilian Portuguese requirement; that `SEARCH_TOOL` exposes only the English names; that `_execute_tool` accepts `query` and returns English payload keys/messages; and that both vision prompts are English while transcription preserves the original language.
 
-- [ ] **Step 2: Run the tests and verify they fail**
+- [x] **Step 2: Run the tests and verify they fail**
 
 Run: `python -m pytest tests/test_ai_localization.py -v`
 Expected: failures on the Portuguese prompt, `buscar_no_documento`, and `consulta` contracts.
 
-- [ ] **Step 3: Translate the prompts and tool contract**
+- [x] **Step 3: Translate the prompts and tool contract**
 
 Rewrite the chat rules in English, including: answer in the user's latest language; use only retrieved facts; state in that same language when no answer is found; retain plain-text responses and citations. Rename the tool and arguments, translate tool errors/warnings and fallback context, and update related docstrings/log messages. Rewrite vision prompts in English, preserve transcription source language, use the English `NO_FIGURES` marker, and translate provider errors.
 
-- [ ] **Step 4: Run the focused tests**
+- [x] **Step 4: Run the focused tests**
 
 Run: `python -m pytest tests/test_ai_localization.py -v`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/services/agent.py app/services/vision.py tests/test_ai_localization.py
@@ -76,26 +76,26 @@ git commit -m "refactor: localize AI prompts and tools in English"
 - Consumes: no new interfaces.
 - Preserves: response shapes, error codes, routes, status/stage values, and `ReindexRequest.todos`.
 
-- [ ] **Step 1: Add failing assertions for English user-facing errors**
+- [x] **Step 1: Add failing assertions for English user-facing errors**
 
 Assert representative upload, configuration, session, and ingestion errors in English. Update tests that deliberately match an old Portuguese error substring so they describe the new contract rather than merely renaming assertions without a red run.
 
-- [ ] **Step 2: Run focused tests and verify the new assertions fail**
+- [x] **Step 2: Run focused tests and verify the new assertions fail**
 
 Run: `python -m pytest tests/test_config_vision.py tests/test_endpoints.py tests/test_ingestion.py tests/test_sessions.py -v`
 Expected: failures where English error messages are asserted.
 
-- [ ] **Step 3: Translate backend text**
+- [x] **Step 3: Translate backend text**
 
 Translate all Portuguese docstrings, route/schema descriptions, examples, logs, exceptions, and provider errors in the listed files. Keep machine values such as `pronto`, `processando`, `desatualizado`, and `todos` unchanged; where prose mentions them, explain them in English while retaining the literal value.
 
-- [ ] **Step 4: Run focused tests and scan Python docstrings**
+- [x] **Step 4: Run focused tests and scan Python docstrings**
 
 Run: `python -m pytest tests/test_config_vision.py tests/test_endpoints.py tests/test_ingestion.py tests/test_sessions.py -v`
 Expected: PASS.
 Run an AST-based scan of `app/` and `tests/` docstrings for remaining Portuguese-specific words/accents; inspect any match that is a documented literal rather than prose.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app tests/test_config_vision.py tests/test_endpoints.py tests/test_ingestion.py tests/test_sessions.py
@@ -115,24 +115,24 @@ git commit -m "refactor: translate backend text to English"
 - Consumes: existing Portuguese backend status/stage values and English backend errors.
 - Produces: English labels mapped from those unchanged values; no API shape changes.
 
-- [ ] **Step 1: Write failing frontend contract assertions**
+- [x] **Step 1: Write failing frontend contract assertions**
 
 Extend the root/static endpoint tests to assert `<html lang="en">`, English title and primary controls, English source/status labels, and `en-US` date formatting. Include a representative check that raw `pronto` is not used as the visible status label.
 
-- [ ] **Step 2: Run the frontend assertions and verify they fail**
+- [x] **Step 2: Run the frontend assertions and verify they fail**
 
 Run: `python -m pytest tests/test_endpoints.py -v`
 Expected: failures on `pt-BR` and Portuguese interface copy.
 
-- [ ] **Step 3: Translate the frontend**
+- [x] **Step 3: Translate the frontend**
 
 Translate template copy, accessibility text, JavaScript messages/comments, modal text, progress notes, errors, and confirmations. Add explicit English status labels instead of rendering `doc.status` directly. Preserve element IDs, CSS classes, request bodies, event handling, and status comparisons.
 
-- [ ] **Step 4: Update behavior documentation**
+- [x] **Step 4: Update behavior documentation**
 
 Change the English README and architecture overview from Portuguese-only answers to answers in the user's language. Keep `README.pt-BR.md` as the intentional Portuguese documentation variant.
 
-- [ ] **Step 5: Run the complete verification suite**
+- [x] **Step 5: Run the complete verification suite**
 
 Run: `python -m pytest tests/test_endpoints.py -v`
 Expected: PASS.
@@ -141,7 +141,7 @@ Expected: all tests PASS; OCR tests may skip only under their existing dependenc
 Run: `git diff --check`
 Expected: no whitespace errors.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add templates/index.html static/js/app.js README.md docs/ARCHITECTURE.md tests/test_endpoints.py
