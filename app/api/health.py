@@ -13,16 +13,16 @@ from app.schemas.common import ChatStatus, DocumentCounts, EmbeddingStatus, Heal
 from app.services.agent import ChatAgent
 from app.config import Settings
 
-router = APIRouter(tags=["saúde"])
+router = APIRouter(tags=["health"])
 
 
 @router.get(
     "/health",
     response_model=HealthResponse,
-    summary="Status da aplicação e da configuração dos provedores",
+    summary="Application and provider configuration status",
     description=(
-        "Mostra a configuração dos dois perfis (chat e embeddings, sem expor chaves), "
-        "o modo de tool calling detectado em runtime e a contagem de documentos por status."
+        "Shows both profile configurations (chat and embeddings, without exposing keys), "
+        "the tool-calling mode detected at runtime, and document counts by status."
     ),
 )
 async def health(

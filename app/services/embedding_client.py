@@ -37,22 +37,22 @@ def normalize_vector(vector: np.ndarray) -> np.ndarray:
 def _friendly_error(exc: Exception, base_url: str) -> str:
     if isinstance(exc, openai.AuthenticationError):
         return (
-            f"Chave de embeddings recusada por {base_url}. "
-            "Verifique EMBEDDING_API_KEY no arquivo .env."
+            f"Embedding API key rejected by {base_url}. "
+            "Check EMBEDDING_API_KEY in the .env file."
         )
     if isinstance(exc, (openai.APIConnectionError, openai.APITimeoutError)):
         return (
-            f"Não foi possível conectar ao servidor de embeddings em {base_url}. "
-            "Verifique EMBEDDING_BASE_URL e se o servidor está rodando."
+            f"Could not connect to the embedding server at {base_url}. "
+            "Check EMBEDDING_BASE_URL and whether the server is running."
         )
     if isinstance(exc, openai.NotFoundError):
         return (
-            f"Modelo de embeddings não encontrado em {base_url}. "
-            "Verifique EMBEDDING_MODEL."
+            f"Embedding model not found at {base_url}. "
+            "Check EMBEDDING_MODEL."
         )
     if isinstance(exc, openai.RateLimitError):
-        return f"Limite de requisições do provedor de embeddings atingido ({base_url})."
-    return f"Falha no servidor de embeddings ({base_url}): {type(exc).__name__}."
+        return f"Embedding provider request rate limit reached ({base_url})."
+    return f"Embedding server failure ({base_url}): {type(exc).__name__}."
 
 
 def _dimensions_rejected(exc: Exception) -> bool:
@@ -144,8 +144,8 @@ class EmbeddingClient:
                 last_exc = exc
                 if send_dimensions and _dimensions_rejected(exc):
                     log.warning(
-                        "Servidor de embeddings recusou o parâmetro dimensions=%s; "
-                        "continuando sem ele. Detalhe: %s",
+                        "Embedding server rejected dimensions=%s; continuing without it. "
+                        "Details: %s",
                         self.dimensions,
                         str(exc)[:300],
                     )
@@ -158,7 +158,7 @@ class EmbeddingClient:
             data = sorted(response.data, key=lambda item: item.index)
             if len(data) != len(batch):
                 raise EmbeddingProviderError(
-                    f"Provedor devolveu {len(data)} vetores para {len(batch)} textos."
+                    f"Provider returned {len(data)} vectors for {len(batch)} texts."
                 )
             return [np.asarray(item.embedding, dtype=np.float32) for item in data]
         raise EmbeddingProviderError(_friendly_error(last_exc, self.base_url))

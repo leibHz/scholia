@@ -21,7 +21,7 @@ log = logging.getLogger("scholia.llm")
 
 @dataclass
 class ToolCallDelta:
-    """Fragmento de tool call recebido num chunk de streaming."""
+    """Fragment of a tool call received in a streaming chunk."""
 
     index: int
     id: Optional[str] = None
@@ -31,7 +31,7 @@ class ToolCallDelta:
 
 @dataclass
 class StreamChunk:
-    """Evento unificado de streaming: texto, tool calls e/ou finish_reason."""
+    """Unified streaming event: text, tool calls, and/or finish_reason."""
 
     content: Optional[str] = None
     tool_calls: Optional[list[ToolCallDelta]] = None
@@ -49,26 +49,26 @@ class ToolSupportError(Exception):
 def _friendly_error(exc: Exception, base_url: str) -> str:
     if isinstance(exc, openai.AuthenticationError):
         return (
-            f"Chave de chat recusada por {base_url}. Verifique LLM_API_KEY no arquivo .env."
+            f"Chat API key rejected by {base_url}. Check LLM_API_KEY in the .env file."
         )
     if isinstance(exc, (openai.APIConnectionError, openai.APITimeoutError)):
         return (
-            f"Não foi possível conectar ao servidor de chat em {base_url}. "
-            "Verifique LLM_BASE_URL e se o servidor está rodando."
+            f"Could not connect to the chat server at {base_url}. "
+            "Check LLM_BASE_URL and whether the server is running."
         )
     if isinstance(exc, openai.NotFoundError):
         return (
-            f"Modelo de chat não encontrado em {base_url}. Verifique LLM_MODEL."
+            f"Chat model not found at {base_url}. Check LLM_MODEL."
         )
     if isinstance(exc, openai.RateLimitError):
-        return f"Limite de requisições do provedor de chat atingido ({base_url})."
-    return f"Falha no servidor de chat ({base_url}): {type(exc).__name__}."
+        return f"Chat provider request rate limit reached ({base_url})."
+    return f"Chat server failure ({base_url}): {type(exc).__name__}."
 
 
 def _looks_like_tool_error(exc: Exception) -> bool:
     """Heuristic: does a 400 error mean tools are not supported?
 
-    Exemplos reais: "does not support tools" (Ollama), "tools are not
+    Real examples: "does not support tools" (Ollama), "tools are not
     supported", "No endpoints found that support tool use" (OpenRouter).
     """
     message = str(getattr(exc, "message", "") or exc).lower()
@@ -76,7 +76,7 @@ def _looks_like_tool_error(exc: Exception) -> bool:
 
 
 class ChatStream:
-    """Stream de uma chamada de chat. Sempre chame aclose() ao terminar."""
+    """Stream from a chat call. Always call aclose() when finished."""
 
     def __init__(self, iterator: AsyncIterator[StreamChunk], closer: Any) -> None:
         self._iterator = iterator
@@ -91,11 +91,11 @@ class ChatStream:
             if result is not None and hasattr(result, "__await__"):
                 await result
         except Exception:  # closing an already closed client must not raise
-            log.debug("Falha ao fechar stream de chat", exc_info=True)
+            log.debug("Failed to close chat stream", exc_info=True)
 
 
 class LLMClient:
-    """Chat com streaming para qualquer provedor OpenAI-compatible."""
+    """Streaming chat for any OpenAI-compatible provider."""
 
     def __init__(
         self,
@@ -136,7 +136,7 @@ class LLMClient:
         except openai.BadRequestError as exc:
             if tools and _looks_like_tool_error(exc):
                 raise ToolSupportError(
-                    f"provedor recusou tools: {str(exc)[:300]}"
+                    f"Provider rejected tools: {str(exc)[:300]}"
                 ) from exc
             raise LLMProviderError(_friendly_error(exc, self.base_url)) from exc
         except openai.OpenAIError as exc:
@@ -153,7 +153,7 @@ class LLMClient:
         try:
             async for raw in stream:
                 choices = getattr(raw, "choices", None)
-                if not choices:  # chunks de uso/keepalive de alguns provedores
+                if not choices:  # usage/keepalive chunks sent by some providers
                     continue
                 choice = choices[0]
                 delta = getattr(choice, "delta", None)

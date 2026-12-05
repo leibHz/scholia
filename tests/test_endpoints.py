@@ -56,6 +56,7 @@ class TestUpload:
         assert resp.status_code == 400
         body = resp.json()
         assert body["error"]["code"] == "invalid_extension"
+        assert body["error"]["message"] == "Only .pdf files are accepted."
 
     def test_recusa_tipo_mime_errado(self, client):
         pdf = make_pdf([["conteudo"]])

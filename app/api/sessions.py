@@ -20,14 +20,14 @@ from app.schemas.sessions import (
 )
 from app.services.sessions import UNSET, SessionService
 
-router = APIRouter(prefix="/sessions", tags=["conversas"])
+router = APIRouter(prefix="/sessions", tags=["conversations"])
 
 
 @router.get(
     "",
     response_model=SessionListResponse,
-    summary="Lista as conversas salvas (mais recentes primeiro)",
-    description="Conversas sem nenhuma mensagem salva não aparecem na lista.",
+    summary="List saved conversations (most recent first)",
+    description="Conversations without any saved messages do not appear in the list.",
 )
 async def list_sessions(
     limit: int = Query(100, ge=1, le=500),
@@ -43,10 +43,10 @@ async def list_sessions(
     "",
     status_code=201,
     response_model=SessionResponse,
-    summary="Cria uma conversa",
+    summary="Create a conversation",
     description=(
-        "`document_ids` define quais documentos o modelo pode consultar. "
-        "`null` (padrão) usa todos, inclusive os enviados depois."
+        "`document_ids` defines which documents the model may search. "
+        "`null` (the default) uses all documents, including those uploaded later."
     ),
 )
 async def create_session(
@@ -59,7 +59,7 @@ async def create_session(
 @router.get(
     "/{session_id}",
     response_model=SessionDetailResponse,
-    summary="Abre uma conversa com todas as mensagens e fontes",
+    summary="Open a conversation with all messages and sources",
 )
 async def get_session(
     session_id: str, sessions: SessionService = Depends(get_sessions)
@@ -75,7 +75,7 @@ async def get_session(
 @router.patch(
     "/{session_id}",
     response_model=SessionResponse,
-    summary="Renomeia a conversa ou muda os documentos que ela pode consultar",
+    summary="Rename the conversation or change the documents it may search",
 )
 async def update_session(
     session_id: str,
@@ -85,10 +85,10 @@ async def update_session(
     sent = body.model_fields_set  # tells "not sent" apart from "sent as null"
     if "title" not in sent and "document_ids" not in sent:
         raise AppError(
-            "nothing_to_update", "Informe title ou document_ids.", status_code=422
+            "nothing_to_update", "Provide title or document_ids.", status_code=422
         )
     if "title" in sent and body.title is None:
-        raise AppError("invalid_title", "O título não pode ser vazio.", status_code=422)
+        raise AppError("invalid_title", "The title cannot be empty.", status_code=422)
     session = await sessions.update(
         session_id,
         title=body.title if "title" in sent else UNSET,
@@ -100,11 +100,11 @@ async def update_session(
 @router.delete(
     "/{session_id}",
     response_model=DeleteResponse,
-    summary="Exclui a conversa e suas mensagens",
+    summary="Delete the conversation and its messages",
 )
 async def delete_session(
     session_id: str, sessions: SessionService = Depends(get_sessions)
 ) -> DeleteResponse:
     if not await sessions.delete(session_id):
-        raise AppError("not_found", "Conversa não encontrada.", status_code=404)
+        raise AppError("not_found", "Conversation not found.", status_code=404)
     return DeleteResponse(ok=True)

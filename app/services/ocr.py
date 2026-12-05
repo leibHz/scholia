@@ -28,9 +28,9 @@ class OcrEngine:
                 from rapidocr import RapidOCR
             except ImportError as exc:
                 raise OcrError(
-                    "RapidOCR não instalado. Rode: pip install rapidocr onnxruntime"
+                    "RapidOCR is not installed. Run: pip install rapidocr onnxruntime"
                 ) from exc
-            log.info("Carregando modelo de OCR (primeira página sem texto)...")
+            log.info("Loading the OCR model (first page without text)...")
             self._engine = RapidOCR()
         return self._engine
 
@@ -41,7 +41,7 @@ class OcrEngine:
             try:
                 output = engine(_png_to_bgr_array(png))
             except Exception as exc:
-                raise OcrError(f"falha no OCR ({type(exc).__name__})") from exc
+                raise OcrError(f"OCR failed ({type(exc).__name__})") from exc
         # RapidOCR 3.x: .txts is a tuple of recognized lines, or None when nothing is found
         lines = output.txts or ()
         return "\n".join(line for line in lines if line.strip())

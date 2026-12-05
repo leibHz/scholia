@@ -116,8 +116,8 @@ class PageExtractor:
                         state.vision_stopped = True
                         _warn(
                             report,
-                            f"Limite de VISION_MAX_PAGES ({self.vision_max_pages}) atingido; "
-                            "as páginas seguintes ficaram sem visão.",
+                            f"VISION_MAX_PAGES limit ({self.vision_max_pages}) reached; "
+                            "subsequent pages were processed without vision.",
                         )
                     else:
                         renderer = await self._get_renderer(source_path, renderer, state, report)
@@ -160,7 +160,7 @@ class PageExtractor:
             return await asyncio.to_thread(PageRenderer, source_path)
         except RenderError as exc:
             state.render_failed = True
-            _warn(report, f"Não foi possível renderizar o PDF ({exc}). OCR e visão foram ignorados.")
+            _warn(report, f"Could not render the PDF ({exc}). OCR and vision were skipped.")
             return None
 
     async def _ocr_page(self, renderer: PageRenderer, number: int, report: dict) -> str:
@@ -169,7 +169,7 @@ class PageExtractor:
             return await asyncio.to_thread(self.ocr.recognize, png)
         except (RenderError, OcrError) as exc:
             report["ocr_errors"] += 1
-            _warn(report, f"Página {number}: OCR falhou ({exc}).")
+            _warn(report, f"Page {number}: OCR failed ({exc}).")
             return ""
 
     async def _vision_page(
@@ -187,13 +187,13 @@ class PageExtractor:
         except (RenderError, VisionProviderError) as exc:
             report["vision_errors"] += 1
             state.consecutive_vision_errors += 1
-            _warn(report, f"Página {number}: modelo de visão falhou ({exc}).")
+            _warn(report, f"Page {number}: vision model failed ({exc}).")
             if state.consecutive_vision_errors >= CONSECUTIVE_VISION_ERRORS_LIMIT:
                 state.vision_stopped = True
                 _warn(
                     report,
-                    f"O modelo de visão falhou {CONSECUTIVE_VISION_ERRORS_LIMIT} vezes seguidas; "
-                    "as páginas restantes ficaram sem visão.",
+                    f"The vision model failed {CONSECUTIVE_VISION_ERRORS_LIMIT} times in a row; "
+                    "remaining pages were processed without vision.",
                 )
             return ""
         state.consecutive_vision_errors = 0

@@ -91,7 +91,12 @@ class TestIngestaoBemSucedida:
 
 class TestFalhas:
     def test_falha_no_meio_deixa_erro_e_nenhum_chunk(self, database, run, tmp_path):
-        client = FakeEmbeddingClient(fail_on_texts_containing="EXPLODIR")
+        client = FakeEmbeddingClient()
+
+        async def fail_documents(*args, **kwargs):
+            raise RuntimeError("Synthetic ingestion failure")
+
+        client.embed_documents = fail_documents
         service = make_service(database, client, tmp_path, chunk_size=60, chunk_overlap=10)
         page = ["parte boa do texto"] + [f"linha {i} EXPLODIR" for i in range(5)]
         content = make_pdf([page])
@@ -101,7 +106,7 @@ class TestFalhas:
 
         row = database.call(repo.get_document, record["id"])
         assert row["status"] == "erro"
-        assert "fora do ar" in row["error_message"]
+        assert row["error_message"] == "Processing failed: Synthetic ingestion failure"
         chunks = database.call(repo.list_chunks, record["id"])
         assert chunks == []  # transaction: no partial data was left in the database
 
@@ -114,6 +119,10 @@ class TestFalhas:
 
         row = database.call(repo.get_document, record["id"])
         assert row["status"] == "erro"
+        assert row["error_message"] == (
+            "This PDF has no extractable text, even with OCR. Use a PDF with selectable "
+            "text or check that OCR is enabled (OCR_ENABLED=true)."
+        )
         assert row["error_message"] == SCANNED_PDF_MESSAGE
         assert database.call(repo.list_chunks, record["id"]) == []
 

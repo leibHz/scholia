@@ -3,14 +3,14 @@ Ingestion and document management.
 
 Pipeline: save the upload, extract the text of each page (pypdf, in a thread),
 add OCR and vision text where needed, chunk each page, embed the chunks in
-batches (with format_document), then write the chunks and the 'pronto' status
-in one transaction.
+batches (with format_document), then write the chunks and the ready status
+('pronto') in one transaction.
 
 Key rules:
 - pypdf and database writes run in a thread (asyncio.to_thread), never on the event loop;
 - vectors are normalized and stored as float32;
 - the final write is a single transaction: a failure midway leaves the document
-  in 'erro' with no partial chunks;
+  in the error state ('erro') with no partial chunks;
 - deleting removes the file, the chunks, and the record.
 """
 
@@ -40,8 +40,8 @@ from app.services.embedding_client import (
 log = logging.getLogger("scholia.ingestion")
 
 SCANNED_PDF_MESSAGE = (
-    "PDF sem texto extraível, mesmo com OCR. Use um PDF com texto selecionável "
-    "ou verifique se o OCR está ativo (OCR_ENABLED=true)."
+    "This PDF has no extractable text, even with OCR. Use a PDF with selectable "
+    "text or check that OCR is enabled (OCR_ENABLED=true)."
 )
 
 DOCUMENT_STATUSES = ("processando", "pronto", "erro", "desatualizado")
@@ -88,7 +88,7 @@ class IngestionService:
     # ---------------------------- upload ----------------------------- #
 
     async def save_upload(self, content: bytes, original_filename: str) -> dict:
-        """Stores the file under a unique (UUID) name and creates the 'processando' record."""
+        """Store the file under a unique UUID name and create a processing record."""
         document_id = str(uuid.uuid4())
         stored_path = self.upload_dir / f"{document_id}.pdf"
         record = {
@@ -108,7 +108,7 @@ class IngestionService:
 
         await asyncio.to_thread(_write_file)
         await self.database.run(repo.insert_document, record)
-        log.info("Upload aceito: %s (%d bytes) -> %s", original_filename, len(content), document_id)
+        log.info("Upload accepted: %s (%d bytes) -> %s", original_filename, len(content), document_id)
         return record
 
     # ---------------------------- ingestion ---------------------------- #
@@ -125,13 +125,13 @@ class IngestionService:
             await self._set_status(document_id, "processando")
             row = await self.database.run(repo.get_document, document_id)
             if row is None:
-                log.error("Documento %s não existe mais; ingestão cancelada.", document_id)
+                log.error("Document %s no longer exists; ingestion cancelled.", document_id)
                 return
             stored_path = row["stored_path"]
 
             pages = await asyncio.to_thread(pdf_loader.extract_pages, stored_path)
             if not pages:
-                await self._fail(document_id, "PDF vazio ou sem páginas.")
+                await self._fail(document_id, "The PDF is empty or has no pages.")
                 return
 
             await self._progress(document_id, "extraindo", 0, len(pages))
@@ -168,7 +168,7 @@ class IngestionService:
                     extraction.report,
                 )
             log.info(
-                "Documento pronto: %s (%d página(s), %d chunk(s), %d sem texto).",
+                "Document ready: %s (%d page(s), %d chunk(s), %d without text).",
                 document_id,
                 len(pages),
                 len(stored),
@@ -177,8 +177,8 @@ class IngestionService:
         except EmbeddingProviderError as exc:
             await self._fail(document_id, str(exc))
         except Exception as exc:  # never leak a traceback to the client
-            log.exception("Falha inesperada ao processar documento %s", document_id)
-            await self._fail(document_id, f"Falha no processamento: {exc}")
+            log.exception("Unexpected failure while processing document %s", document_id)
+            await self._fail(document_id, f"Processing failed: {exc}")
 
     async def _progress(
         self, document_id: str, stage: str, current: Optional[int], total: Optional[int]
@@ -188,7 +188,7 @@ class IngestionService:
     async def _embed_chunks(
         self, document_id: str, chunks: list[Chunk]
     ) -> list[StoredChunk]:
-        """Gera embeddings em lotes (format_document) e normaliza (float32)."""
+        """Generate embeddings in batches (format_document) and normalize to float32."""
         async def on_embed(done: int, total: int) -> None:
             await self._progress(document_id, "gerando_embeddings", done, total)
 
@@ -198,7 +198,7 @@ class IngestionService:
         )
         if len(vectors) != len(chunks):
             raise EmbeddingProviderError(
-                "O provedor de embeddings devolveu quantidade errada de vetores."
+                "The embedding provider returned the wrong number of vectors."
             )
         stored: list[StoredChunk] = []
         for chunk, vector in zip(chunks, vectors):
@@ -216,7 +216,7 @@ class IngestionService:
             )
         return stored
 
-    # ------------------------ gerenciamento ------------------------- #
+    # ------------------------ management ------------------------------ #
 
     async def get_document(self, document_id: str) -> Optional[dict]:
         row = await self.database.run(repo.get_document, document_id)
@@ -238,26 +238,27 @@ class IngestionService:
             try:
                 path.unlink(missing_ok=True)
             except OSError:
-                log.warning("Não foi possível remover o arquivo %s", path)
+                log.warning("Could not remove file %s", path)
 
         await asyncio.to_thread(_remove_file)
-        log.info("Documento excluído: %s", document_id)
+        log.info("Document deleted: %s", document_id)
         return True
 
     async def reindex(self, todos: bool = False) -> list[dict]:
         """Documents to reprocess (regenerate their vectors).
 
-        By default only the 'desatualizado' ones. With todos=True it also includes
-        'pronto' and 'erro' (useful to retry after a temporary provider error).
+        By default, only outdated documents ('desatualizado'). With todos=True, also
+        include ready ('pronto') and failed ('erro') documents, which is useful for
+        retrying after a temporary provider error.
         """
         documents = await self.list_documents()
         statuses = {"desatualizado"} if not todos else {"pronto", "desatualizado", "erro"}
         targets = [doc for doc in documents if doc["status"] in statuses]
-        log.info("Reindexação agendada para %d documento(s).", len(targets))
+        log.info("Reindexing scheduled for %d document(s).", len(targets))
         return targets
 
     async def chunk_signature(self, document_id: str) -> dict:
-        """Assinatura de embedding dos chunks do documento (para o detalhe)."""
+        """Return the embedding signature of the document's chunks for its details."""
         rows = await self.database.run(repo.list_chunks, document_id)
         if not rows:
             return {}
@@ -281,5 +282,5 @@ class IngestionService:
         )
 
     async def _fail(self, document_id: str, message: str) -> None:
-        log.error("Documento %s com erro: %s", document_id, message)
+        log.error("Document %s failed: %s", document_id, message)
         await self._set_status(document_id, "erro", error_message=message)

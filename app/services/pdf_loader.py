@@ -27,21 +27,21 @@ class PageText:
 
 def _open(path: Path) -> PdfReader:
     if not path.exists():
-        raise PdfLoadError(f"Arquivo não encontrado: {path}")
+        raise PdfLoadError(f"File not found: {path}")
     try:
         reader = PdfReader(str(path))
     except Exception as exc:
-        raise PdfLoadError("PDF corrompido ou em formato inválido.") from exc
+        raise PdfLoadError("The PDF is corrupted or has an invalid format.") from exc
     if reader.is_encrypted:
         try:
             decrypted = reader.decrypt("")
         except Exception as exc:
             raise PdfLoadError(
-                "PDF protegido por senha. Remova a senha antes de enviar."
+                "The PDF is password-protected. Remove the password before uploading."
             ) from exc
         if not decrypted:
             raise PdfLoadError(
-                "PDF protegido por senha. Remova a senha antes de enviar."
+                "The PDF is password-protected. Remove the password before uploading."
             )
     return reader
 
@@ -69,7 +69,7 @@ def extract_pages(path: Union[str, Path]) -> list[PageText]:
     except PdfLoadError:
         raise
     except Exception as exc:
-        raise PdfLoadError("Não foi possível ler as páginas do PDF.") from exc
+        raise PdfLoadError("Could not read the PDF pages.") from exc
     return pages
 
 

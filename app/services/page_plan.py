@@ -46,5 +46,5 @@ def compose_page_text(base: str, figures: str) -> str:
     base = base.strip()
     figures = figures.strip()
     if base and figures:
-        return f"{base}\n\n[Figuras e gráficos desta página]\n{figures}"
+        return f"{base}\n\n[Figures and charts on this page]\n{figures}"
     return base or figures

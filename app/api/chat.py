@@ -43,18 +43,18 @@ def _sse(event: str, data: dict) -> str:
 @router.post(
     "/chat",
     response_class=StreamingResponse,
-    summary="Pergunta sobre os documentos (streaming SSE)",
+    summary="Ask a question about the documents (SSE streaming)",
     description=(
-        "Envia a pergunta e o `session_id` da conversa. O servidor guarda o histórico "
-        "(as 10 mensagens mais recentes vão para o modelo) e só consulta os documentos "
-        "selecionados para a conversa. A resposta chega como Server-Sent Events:\n\n"
-        '- `session`: `{"session_id": "...", "title": "..."}`, no início e de novo após salvar\n'
-        '- `token`: `{"text": "..."}`, pedaço do texto da resposta\n'
+        "Send the question and the conversation's `session_id`. The server stores the "
+        "history (the 10 most recent messages go to the model) and searches only the "
+        "documents selected for the conversation. The answer arrives as Server-Sent Events:\n\n"
+        '- `session`: `{"session_id": "...", "title": "..."}`, at the start and again after saving\n'
+        '- `token`: `{"text": "..."}`, a piece of the answer text\n'
         '- `sources`: `{"sources": [{document_id, file, page, text, score}]}`\n'
         '- `error`: `{"code": "...", "message": "..."}`\n'
-        "- `done`: `{}`, fim da resposta.\n\n"
-        "A pergunta e a resposta só são salvas se a resposta terminar sem erro. "
-        "O modelo consulta os documentos por tool calling quando necessário."
+        "- `done`: `{}`, the end of the answer.\n\n"
+        "The question and answer are saved only if the answer finishes without errors. "
+        "The model searches the documents through tool calling when necessary."
     ),
 )
 async def chat(
@@ -70,7 +70,7 @@ async def chat(
     if document_ids is not None and not document_ids:
         raise AppError(
             "empty_scope",
-            "Nenhum documento selecionado nesta conversa. Marque ao menos um documento.",
+            "No documents are selected in this conversation. Select at least one document.",
             status_code=409,
         )
     history = await sessions.history(session_id)
@@ -99,7 +99,7 @@ async def chat(
                     yield _sse("sources", {"sources": used_sources})
         except (LLMProviderError, EmbeddingProviderError) as exc:
             failed = True
-            log.error("Provedor falhou durante o chat: %s", exc)
+            log.error("Provider failed during chat: %s", exc)
             yield _sse("error", {"code": "provider_error", "message": str(exc)})
         except asyncio.CancelledError:
             # client disconnected: the agent's finally block closes the model stream.
@@ -107,10 +107,10 @@ async def chat(
             raise
         except Exception:
             failed = True
-            log.exception("Erro inesperado no chat")
+            log.exception("Unexpected chat error")
             yield _sse(
                 "error",
-                {"code": "internal_error", "message": "Erro interno ao gerar a resposta."},
+                {"code": "internal_error", "message": "Internal error while generating the answer."},
             )
 
         answer = "".join(answer_parts).strip()
@@ -118,7 +118,7 @@ async def chat(
             failed = True
             yield _sse(
                 "error",
-                {"code": "empty_answer", "message": "O modelo não devolveu texto."},
+                {"code": "empty_answer", "message": "The model returned no text."},
             )
 
         if not failed:
@@ -129,12 +129,12 @@ async def chat(
                 if title is not None:
                     yield _sse("session", {"session_id": session_id, "title": title})
             except Exception:
-                log.exception("Falha ao salvar a conversa %s", session_id)
+                log.exception("Failed to save conversation %s", session_id)
                 yield _sse(
                     "error",
                     {
                         "code": "save_failed",
-                        "message": "A resposta foi gerada, mas não foi possível salvar a conversa.",
+                        "message": "The answer was generated, but the conversation could not be saved.",
                     },
                 )
         elif created_here:

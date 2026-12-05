@@ -13,7 +13,7 @@ from app.schemas.chat import SourceOut
 
 class SessionOut(BaseModel):
     id: str = Field(..., examples=["8c1f6a2e-5b7d-4e0a-9f31-2d4c7b9a1e55"])
-    title: Optional[str] = Field(None, examples=["O que são polinômios?"])
+    title: Optional[str] = Field(None, examples=["What are polynomials?"])
     created_at: str = Field(..., examples=["2026-11-29T14:03:11.120000+00:00"])
     updated_at: str = Field(..., description="Time of the last saved message")
     message_count: int = Field(..., examples=[6])

@@ -38,7 +38,7 @@ class TestComposicao:
     def test_junta_texto_e_figuras_com_rotulo(self):
         result = compose_page_text("Texto da aula.", "Gráfico de barras: 47%")
         assert result.startswith("Texto da aula.")
-        assert "[Figuras e gráficos desta página]" in result
+        assert "[Figures and charts on this page]" in result
         assert "Gráfico de barras: 47%" in result
 
     def test_sem_figuras_mantem_so_o_texto(self):

@@ -238,6 +238,7 @@ class TestEndpoints:
         response = client.post("/sessions", json={"document_ids": ["nao-existe"]})
         assert response.status_code == 422
         assert response.json()["error"]["code"] == "unknown_document"
+        assert response.json()["error"]["message"] == "Document not found: nao-existe."
 
     def test_conversa_inexistente_da_404_em_todas_as_rotas(self, client):
         assert client.get("/sessions/nao-existe").status_code == 404

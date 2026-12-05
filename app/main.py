@@ -12,5 +12,5 @@ from app.config import ConfigError
 try:
     app = create_app()
 except ConfigError as exc:
-    print(f"\n[Scholia] Erro de configuração:\n{exc}\n", file=sys.stderr)
+    print(f"\n[Scholia] Configuration error:\n{exc}\n", file=sys.stderr)
     raise SystemExit(1)

@@ -54,7 +54,7 @@ class SessionService:
     async def get(self, session_id: str) -> dict:
         session = await self.database.run(repo.get_session, session_id)
         if session is None:
-            raise AppError("not_found", "Conversa não encontrada.", status_code=404)
+            raise AppError("not_found", "Conversation not found.", status_code=404)
         return session
 
     async def list(self, limit: int = 100) -> list[dict]:
@@ -122,7 +122,7 @@ class SessionService:
         if missing:
             raise AppError(
                 "unknown_document",
-                "Documento não encontrado: " + ", ".join(missing[:3]) + ".",
+                "Document not found: " + ", ".join(missing[:3]) + ".",
                 status_code=422,
             )
         return unique

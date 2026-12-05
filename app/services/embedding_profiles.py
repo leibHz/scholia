@@ -76,7 +76,7 @@ def get_profile(name: str, task: str = "") -> EmbeddingProfile:
     cls = _PROFILES.get(key)
     if cls is None:
         raise ValueError(
-            f"Perfil de embedding desconhecido: {name!r} (use qwen3, e5 ou none)"
+            f"Unknown embedding profile: {name!r} (use qwen3, e5, or none)"
         )
     if cls is Qwen3Profile:
         return Qwen3Profile(task)

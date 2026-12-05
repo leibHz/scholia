@@ -24,9 +24,11 @@ def test_visao_ligada_exige_url_modelo_e_chave():
     with pytest.raises(ConfigError) as exc:
         build_settings(_env_file=None, vision_enabled=True, **BASE)
     message = str(exc.value)
+    assert "Invalid configuration. Fix the .env file:" in message
     assert "VISION_BASE_URL" in message
     assert "VISION_MODEL" in message
     assert "VISION_API_KEY" in message
+    assert "VISION_ENABLED=true requires" in message
 
 
 def test_visao_completa_e_valida():

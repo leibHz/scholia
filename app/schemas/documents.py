@@ -13,55 +13,55 @@ class ExtractionReport(BaseModel):
     """What happened to each page during extraction (text, OCR, vision)."""
 
     pages: int = Field(..., examples=[12])
-    from_text: int = Field(..., description="Páginas com texto selecionável (pypdf)")
-    from_ocr: int = Field(..., description="Páginas lidas por OCR")
-    from_vision: int = Field(..., description="Páginas transcritas pelo modelo de visão")
-    figures_described: int = Field(..., description="Páginas com figuras descritas pelo modelo de visão")
-    vision_calls: int = Field(..., description="Chamadas ao modelo de visão (tentativas)")
+    from_text: int = Field(..., description="Pages with selectable text (pypdf)")
+    from_ocr: int = Field(..., description="Pages read by OCR")
+    from_vision: int = Field(..., description="Pages transcribed by the vision model")
+    figures_described: int = Field(..., description="Pages with figures described by the vision model")
+    vision_calls: int = Field(..., description="Vision model calls (attempts)")
     ocr_errors: int
     vision_errors: int
-    without_text: list[int] = Field(..., description="Páginas que ficaram sem nenhum texto")
+    without_text: list[int] = Field(..., description="Pages left without any text")
     warnings: list[str] = Field(default_factory=list)
 
 
 class DocumentOut(BaseModel):
     id: str = Field(..., examples=["3f2a1b9c-..."])
-    filename: str = Field(..., examples=["apostila_fotovoltaica.pdf"])
+    filename: str = Field(..., examples=["photovoltaics_textbook.pdf"])
     size_bytes: int = Field(..., examples=[48213])
     pages: int = Field(..., examples=[12])
     status: str = Field(
         ...,
         examples=["pronto"],
-        description="processando | pronto | erro | desatualizado",
+        description="Stored status: processando | pronto | erro | desatualizado",
     )
     error_message: Optional[str] = Field(
-        None, examples=["PDF sem texto extraível. Use um PDF com texto selecionável."]
+        None, examples=["This PDF has no extractable text. Use a PDF with selectable text."]
     )
     uploaded_at: str = Field(..., examples=["2026-11-29T14:03:11+00:00"])
     chunk_count: int = Field(..., examples=[27])
     extraction: Optional[ExtractionReport] = Field(
-        None, description="Relatório da extração (OCR e visão por página)"
+        None, description="Extraction report (OCR and vision per page)"
     )
     stage: Optional[str] = Field(
         None,
         examples=["gerando_embeddings"],
-        description="iniciando | extraindo | gerando_embeddings | gravando | pronto",
+        description="Stored stage: iniciando | extraindo | gerando_embeddings | gravando | pronto",
     )
     progress_current: Optional[int] = Field(
-        None, description="Quanto da etapa atual já foi feito (página ou trecho)"
+        None, description="Progress within the current stage (page or chunk)"
     )
-    progress_total: Optional[int] = Field(None, description="Total da etapa atual")
+    progress_total: Optional[int] = Field(None, description="Total for the current stage")
     indexed_at: Optional[str] = Field(
         None,
         examples=["2026-11-29T14:03:11+00:00"],
-        description="Quando o documento ficou disponível para perguntas (ISO 8601)",
+        description="When the document became available for questions (ISO 8601)",
     )
 
     model_config = ConfigDict(
         json_schema_extra={
             "example": {
                 "id": "3f2a1b9c-1111-2222-3333-444455556666",
-                "filename": "apostila_fotovoltaica.pdf",
+                "filename": "photovoltaics_textbook.pdf",
                 "size_bytes": 48213,
                 "pages": 12,
                 "status": "pronto",
@@ -80,17 +80,17 @@ class DocumentListResponse(BaseModel):
 class UploadItemError(BaseModel):
     """Error for one specific file in a multi-file upload."""
 
-    filename: str = Field(..., examples=["notas.txt"])
+    filename: str = Field(..., examples=["notes.txt"])
     code: str = Field(..., examples=["invalid_extension"])
-    message: str = Field(..., examples=["Apenas arquivos .pdf são aceitos."])
+    message: str = Field(..., examples=["Only .pdf files are accepted."])
 
 
 class UploadResponse(BaseModel):
     documents: list[DocumentOut] = Field(
-        default_factory=list, description="Documentos aceitos (status inicial: processando)"
+        default_factory=list, description="Accepted documents (initial stored status: processando)"
     )
     errors: list[UploadItemError] = Field(
-        default_factory=list, description="Arquivos recusados e o motivo"
+        default_factory=list, description="Rejected files and the reason"
     )
     model_config = ConfigDict(
         json_schema_extra={
@@ -98,7 +98,7 @@ class UploadResponse(BaseModel):
                 "documents": [
                     {
                         "id": "3f2a1b9c-1111-2222-3333-444455556666",
-                        "filename": "apostila_fotovoltaica.pdf",
+                        "filename": "photovoltaics_textbook.pdf",
                         "size_bytes": 48213,
                         "pages": 0,
                         "status": "processando",
@@ -111,7 +111,7 @@ class UploadResponse(BaseModel):
                     {
                         "filename": "notas.txt",
                         "code": "invalid_extension",
-                        "message": "Apenas arquivos .pdf são aceitos.",
+                        "message": "Only .pdf files are accepted.",
                     }
                 ],
             }
@@ -120,7 +120,7 @@ class UploadResponse(BaseModel):
 
 
 class DocumentDetailResponse(BaseModel):
-    """Detalhes com a assinatura de embedding usada nos vetores do documento."""
+    """Details with the embedding signature used for the document's vectors."""
 
     document: DocumentOut
     embedding_model: Optional[str] = Field(None, examples=["qwen3-embedding:8b"])
@@ -131,7 +131,7 @@ class DocumentDetailResponse(BaseModel):
             "example": {
                 "document": {
                     "id": "3f2a1b9c-...",
-                    "filename": "apostila_fotovoltaica.pdf",
+                    "filename": "photovoltaics_textbook.pdf",
                     "size_bytes": 48213,
                     "pages": 12,
                     "status": "pronto",
@@ -155,8 +155,8 @@ class ReindexRequest(BaseModel):
     todos: bool = Field(
         False,
         description=(
-            "Se true, reindexa também documentos prontos e com erro "
-            "(padrão: apenas os desatualizados)."
+            "If true, also reindex ready and failed documents "
+            "(default: only outdated documents)."
         ),
     )
     model_config = ConfigDict(json_schema_extra={"example": {"todos": False}})
@@ -164,6 +164,6 @@ class ReindexRequest(BaseModel):
 
 class ReindexResponse(BaseModel):
     queued: list[DocumentOut] = Field(
-        default_factory=list, description="Documentos na fila de reindexação"
+        default_factory=list, description="Documents queued for reindexing"
     )
     total: int = Field(0, examples=[2])

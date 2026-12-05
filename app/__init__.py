@@ -70,15 +70,15 @@ def create_app(
         )
         if outdated:
             log.warning(
-                "Documentos desatualizados (modelo/perfil/dimensão de embedding "
-                "mudou desde a última indexação): %s — reindexe via POST /documents/reindex.",
+                "Outdated documents (embedding model/profile/dimension changed since "
+                "the last indexing): %s — reindex via POST /documents/reindex.",
                 outdated,
             )
 
         session_service = SessionService(database)
         purged = await session_service.purge_empty()
         if purged:
-            log.info("Conversas vazias removidas: %d.", purged)
+            log.info("Empty conversations removed: %d.", purged)
 
         # --- services (composition, no globals) --- #
         emb = embedding_client or EmbeddingClient(
@@ -140,7 +140,7 @@ def create_app(
         app.state.sessions = session_service
 
         log.info(
-            "Scholia pronto. chat=%s (%s) | embeddings=%s (%s/%s)",
+            "Scholia is ready. chat=%s (%s) | embeddings=%s (%s/%s)",
             settings.llm_model, settings.llm_base_url,
             settings.embedding_model, settings.embedding_base_url,
             settings.embedding_profile,
@@ -154,17 +154,17 @@ def create_app(
             try:
                 await closer()
             except Exception:
-                log.debug("Falha ao fechar cliente", exc_info=True)
-        log.info("Scholia encerrado.")
+                log.debug("Failed to close client", exc_info=True)
+        log.info("Scholia stopped.")
 
     app = FastAPI(
         title="Scholia",
         version="1.0.0",
         description=(
-            "Assistente de estudos com RAG local: envie PDFs (apostilas, slides, "
-            "anotações) e pergunte sobre o conteúdo. Respostas apenas com base nos "
-            "trechos dos documentos, citando arquivo e página. Provedores de chat e "
-            "embeddings são OpenAI-compatible e configuráveis por base_url."
+            "Study assistant with local RAG: upload PDFs (textbooks, slides, and notes) "
+            "and ask questions about their content. Answers use only document passages "
+            "and cite the file and page. Chat and embedding providers are "
+            "OpenAI-compatible and configurable through base_url."
         ),
         lifespan=lifespan,
     )
@@ -175,7 +175,7 @@ def create_app(
     app.include_router(chat.router)
     app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
-    # ------------------------- handlers de erro ----------------------- #
+    # ------------------------- error handlers ------------------------- #
 
     @app.exception_handler(AppError)
     async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
@@ -193,7 +193,7 @@ def create_app(
             location = ".".join(
                 str(part) for part in error.get("loc", ()) if part not in ("body",)
             )
-            message = str(error.get("msg", "valor inválido"))
+            message = str(error.get("msg", "invalid value"))
             details.append(f"{location}: {message}" if location else message)
         return JSONResponse(
             status_code=422,
@@ -222,13 +222,13 @@ def create_app(
     @app.exception_handler(Exception)
     async def unhandled_error_handler(request: Request, exc: Exception) -> JSONResponse:
         # the traceback goes to the log, never to the client
-        log.exception("Erro não tratado: %s", type(exc).__name__)
+        log.exception("Unhandled error: %s", type(exc).__name__)
         return JSONResponse(
             status_code=500,
             content={
                 "error": {
                     "code": "internal_error",
-                    "message": "Erro interno. Consulte o log do servidor.",
+                    "message": "Internal error. Check the server log.",
                 }
             },
         )

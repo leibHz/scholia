@@ -112,7 +112,7 @@ class TestVisaoIndisponivel:
         assert len(result.texts) == 5  # the document is still usable
         assert report["vision_errors"] == 3  # parou depois de 3 falhas seguidas
         assert report["vision_calls"] == 3
-        assert any("visão" in warning for warning in report["warnings"])
+        assert any("vision" in warning.lower() for warning in report["warnings"])
         _run(vision.aclose())
 
 

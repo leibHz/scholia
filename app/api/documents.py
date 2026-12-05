@@ -26,7 +26,7 @@ from app.schemas.documents import (
 )
 from app.services.ingestion import IngestionService
 
-router = APIRouter(prefix="/documents", tags=["documentos"])
+router = APIRouter(prefix="/documents", tags=["documents"])
 
 ACCEPTED_MIME_TYPES = {"application/pdf", "application/x-pdf", "application/octet-stream"}
 
@@ -55,44 +55,44 @@ def _to_out(document: dict, chunk_count: int | None = None) -> DocumentOut:
 
 def _validate_file(filename: str, content_type: str | None, content: bytes, limit: int) -> None:
     """Checks the .pdf extension, the MIME type, and the maximum size; rejects with a clear AppError."""
-    clean_name = PurePosixPath(filename.replace("\\", "/")).name or "arquivo.pdf"
+    clean_name = PurePosixPath(filename.replace("\\", "/")).name or "file.pdf"
     if Path(clean_name).suffix.lower() != ".pdf":
-        raise AppError("invalid_extension", "Apenas arquivos .pdf são aceitos.")
+        raise AppError("invalid_extension", "Only .pdf files are accepted.")
     if content_type and content_type.split(";")[0].strip().lower() not in ACCEPTED_MIME_TYPES:
         raise AppError(
             "invalid_mime",
-            f"Tipo de arquivo não aceito ({content_type}). Envie um PDF.",
+            f"File type not accepted ({content_type}). Upload a PDF.",
         )
     if len(content) == 0:
-        raise AppError("invalid_file", "Arquivo vazio.")
+        raise AppError("invalid_file", "Empty file.")
     if len(content) > limit:
         raise AppError(
             "file_too_large",
-            f"Arquivo maior que o limite de {limit // (1024 * 1024)} MB.",
+            f"File exceeds the {limit // (1024 * 1024)} MB limit.",
         )
     if not content.startswith(b"%PDF"):
-        raise AppError("invalid_file", "O arquivo não parece ser um PDF válido.")
+        raise AppError("invalid_file", "The file does not appear to be a valid PDF.")
 
 
 @router.post(
     "",
     status_code=201,
     response_model=UploadResponse,
-    summary="Envia um ou mais PDFs",
+    summary="Upload one or more PDFs",
     description=(
-        "Aceita multipart/form-data com o campo `files`. Valida extensão, tipo MIME "
-        "e tamanho (MAX_UPLOAD_MB). Retorna os documentos criados (status inicial "
-        "'processando') e os erros por arquivo. O processamento (extração, chunking, "
-        "embeddings) roda em segundo plano — consulte GET /documents para acompanhar."
+        "Accepts multipart/form-data with the `files` field. Validates extension, MIME "
+        "type, and size (MAX_UPLOAD_MB). Returns the created documents (initial stored "
+        "status 'processando') and errors per file. Processing (extraction, chunking, "
+        "embeddings) runs in the background; use GET /documents to follow it."
     ),
 )
 async def upload_documents(
     background_tasks: BackgroundTasks,
-    files: list[UploadFile] = File(..., description="Um ou mais arquivos PDF"),
+    files: list[UploadFile] = File(..., description="One or more PDF files"),
     ingestion: IngestionService = Depends(get_ingestion),
 ) -> UploadResponse:
     if not files:
-        raise AppError("no_files", "Envie ao menos um arquivo PDF.")
+        raise AppError("no_files", "Upload at least one PDF file.")
 
     limit = ingestion.settings.max_upload_mb * 1024 * 1024
 
@@ -100,7 +100,7 @@ async def upload_documents(
     errors: list[UploadItemError] = []
     for upload_file in files:
         filename = PurePosixPath(
-            (upload_file.filename or "arquivo.pdf").replace("\\", "/")
+            (upload_file.filename or "file.pdf").replace("\\", "/")
         ).name
         try:
             # reads at most limit+1 bytes, so a huge file never goes into memory whole
@@ -122,7 +122,7 @@ async def upload_documents(
     return UploadResponse(documents=created, errors=errors)
 
 
-@router.get("", response_model=DocumentListResponse, summary="Lista os documentos")
+@router.get("", response_model=DocumentListResponse, summary="List documents")
 async def list_documents(
     ingestion: IngestionService = Depends(get_ingestion),
 ) -> DocumentListResponse:
@@ -133,7 +133,7 @@ async def list_documents(
 @router.get(
     "/{document_id}",
     response_model=DocumentDetailResponse,
-    summary="Detalhes de um documento",
+    summary="Document details",
 )
 async def get_document(
     document_id: str,
@@ -141,7 +141,7 @@ async def get_document(
 ) -> DocumentDetailResponse:
     document = await ingestion.get_document(document_id)
     if document is None:
-        raise AppError("not_found", "Documento não encontrado.", status_code=404)
+        raise AppError("not_found", "Document not found.", status_code=404)
 
     signature = await ingestion.chunk_signature(document_id)
     return DocumentDetailResponse(
@@ -155,7 +155,7 @@ async def get_document(
 @router.delete(
     "/{document_id}",
     response_model=DeleteResponse,
-    summary="Exclui documento, chunks e arquivo",
+    summary="Delete the document, chunks, and file",
 )
 async def delete_document(
     document_id: str,
@@ -163,18 +163,18 @@ async def delete_document(
 ) -> DeleteResponse:
     deleted = await ingestion.delete_document(document_id)
     if not deleted:
-        raise AppError("not_found", "Documento não encontrado.", status_code=404)
+        raise AppError("not_found", "Document not found.", status_code=404)
     return DeleteResponse(ok=True)
 
 
 @router.post(
     "/reindex",
     response_model=ReindexResponse,
-    summary="Regenera os vetores dos documentos",
+    summary="Regenerate document vectors",
     description=(
-        "Padrão: reprocessa os documentos 'desatualizado' (modelo/perfil/dimensão de "
-        "embedding mudou). Com {\"todos\": true} inclui também os 'pronto' e 'erro'. "
-        "A reindexação roda em segundo plano."
+        "By default, reprocess documents with stored status 'desatualizado' (the "
+        "embedding model/profile/dimension changed). With {\"todos\": true}, also "
+        "include 'pronto' and 'erro'. Reindexing runs in the background."
     ),
 )
 async def reindex_documents(

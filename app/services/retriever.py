@@ -3,9 +3,9 @@ Cosine similarity search over the stored vectors.
 
 Document vectors are normalized at ingestion time, and the query is normalized
 here, so cosine similarity reduces to a dot product (numpy). Documents with
-status 'desatualizado', 'erro', or 'processando' never enter the search. If the
-query dimension differs from the stored one at runtime, the mismatched documents
-are marked as outdated.
+stored status 'desatualizado', 'erro', or 'processando' never enter the search.
+If the query dimension differs from the stored one at runtime, the mismatched
+documents are marked as outdated.
 """
 
 from __future__ import annotations
@@ -81,8 +81,8 @@ class Retriever:
         )
         if stale_ids:
             log.warning(
-                "Documentos com dimensão de embedding diferente da consulta "
-                "(%s); marcados como desatualizados e fora da busca.",
+                "Documents have an embedding dimension different from the query "
+                "(%s); marked as outdated and excluded from search.",
                 stale_ids,
             )
             await self.database.run(repo.mark_documents_outdated, stale_ids)

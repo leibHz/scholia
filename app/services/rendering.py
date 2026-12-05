@@ -21,26 +21,26 @@ class PageRenderer:
             import pypdfium2 as pdfium
         except ImportError as exc:
             raise RenderError(
-                "pypdfium2 não instalado. Rode: pip install pypdfium2"
+                "pypdfium2 is not installed. Run: pip install pypdfium2"
             ) from exc
         try:
             self._doc = pdfium.PdfDocument(str(path))
         except Exception as exc:
-            raise RenderError("PDF não pôde ser aberto para renderização") from exc
+            raise RenderError("The PDF could not be opened for rendering") from exc
 
     def render_png(self, page_number: int, dpi: int) -> bytes:
         """Render one page (1-based) to PNG bytes at the given DPI."""
         try:
             page = self._doc[page_number - 1]
         except Exception as exc:
-            raise RenderError(f"página {page_number} inexistente") from exc
+            raise RenderError(f"Page {page_number} does not exist") from exc
         try:
             image = page.render(scale=dpi / 72).to_pil().convert("RGB")
             buffer = io.BytesIO()
             image.save(buffer, format="PNG")
             return buffer.getvalue()
         except Exception as exc:
-            raise RenderError(f"falha ao renderizar a página {page_number}") from exc
+            raise RenderError(f"Failed to render page {page_number}") from exc
         finally:
             page.close()
 

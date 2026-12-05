@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class ErrorBody(BaseModel):
     code: str = Field(..., examples=["invalid_extension"])
-    message: str = Field(..., examples=["Apenas arquivos .pdf são aceitos."])
+    message: str = Field(..., examples=["Only .pdf files are accepted."])
 
 
 class ErrorResponse(BaseModel):
@@ -23,7 +23,7 @@ class ErrorResponse(BaseModel):
             "example": {
                 "error": {
                     "code": "invalid_extension",
-                    "message": "Apenas arquivos .pdf são aceitos.",
+                    "message": "Only .pdf files are accepted.",
                 }
             }
         }
@@ -47,8 +47,8 @@ class ChatStatus(BaseModel):
     model: str
     api_key_configured: bool
     tool_calling: str = Field(
-        ..., examples=["desconhecido"],
-        description="desconhecido | tools | fallback (detectado em runtime)",
+        ..., examples=["unknown"],
+        description="unknown | tools | fallback (detected at runtime)",
     )
 
 
@@ -58,7 +58,7 @@ class EmbeddingStatus(BaseModel):
     api_key_configured: bool
     profile: str = Field(..., examples=["qwen3"], description="qwen3 | e5 | none")
     dimensions: Optional[int] = Field(
-        None, description="EMBEDDING_DIMENSIONS configurada (None = padrão do modelo)"
+        None, description="Configured EMBEDDING_DIMENSIONS (None = model default)"
     )
 
 
@@ -86,7 +86,7 @@ class HealthResponse(BaseModel):
                     "base_url": "https://openrouter.ai/api/v1",
                     "model": "google/gemma-4-31b-it:free",
                     "api_key_configured": True,
-                    "tool_calling": "desconhecido",
+                    "tool_calling": "unknown",
                 },
                 "embeddings": {
                     "base_url": "http://localhost:11434/v1",
