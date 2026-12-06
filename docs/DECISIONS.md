@@ -82,7 +82,7 @@ It is written with the chunks, so the report always matches what was indexed. Th
 ## Chat
 
 **The model decides when to search (tool calling).**
-General questions such as "oi" or "summarize our conversation" trigger no embedding calls. The tool `buscar_no_documento(consulta, documento_id?)` returns the file, page, passage, and score, and the model cites from those.
+General questions such as "oi" or "summarize our conversation" trigger no embedding calls. The tool `search_documents(query, document_id?)` returns the file, page, passage, and score, and the model cites from those.
 
 **At most 3 tool rounds.**
 After 3 searches, the next request has no tools, which forces a final answer. This prevents loops with models that keep calling the tool.
@@ -100,7 +100,7 @@ If the question were saved first and the provider then failed (a rate limit on a
 `session_documents` has foreign keys with `ON DELETE CASCADE`, so deleting a document removes it from every scope without extra code. A flag, `all_documents`, tells "every document, including future ones" apart from "this exact list". Without the flag, a scope emptied by deletions could not be told apart from "all", and a conversation would silently start searching documents the user had deselected.
 
 **The scope is enforced in the retriever, and the model cannot widen it.**
-Putting the restriction in the prompt would only ask the model to behave. The retriever takes the scope as a parameter, and a `documento_id` requested by the model is intersected with it. The fallback mode uses the same path.
+Putting the restriction in the prompt would only ask the model to behave. The retriever takes the scope as a parameter, and a `document_id` requested by the model is intersected with it. The fallback mode uses the same path.
 
 **An empty scope is an error, not "all documents".**
 `/chat` answers HTTP 409 and the interface blocks the send with a message. Searching everything when the user selected nothing would be the opposite of what they asked for.

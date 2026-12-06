@@ -14,7 +14,7 @@ from dataclasses import dataclass
 @dataclass
 class Chunk:
     page: int      # 1-based page the text came from
-    position: int  # ordem dentro do documento (0-based)
+    position: int  # order within the document (0-based)
     text: str
 
 
@@ -25,9 +25,9 @@ def split_page_text(text: str, chunk_size: int, overlap: int) -> list[str]:
     both are full size). Never produces an empty chunk or one made only of spaces.
     """
     if chunk_size <= 0:
-        raise ValueError("chunk_size deve ser positivo")
+        raise ValueError("chunk_size must be positive")
     if overlap < 0 or overlap >= chunk_size:
-        raise ValueError("overlap deve satisfazer 0 <= overlap < chunk_size")
+        raise ValueError("overlap must satisfy 0 <= overlap < chunk_size")
 
     text = text.strip()
     if not text:
@@ -41,7 +41,7 @@ def split_page_text(text: str, chunk_size: int, overlap: int) -> list[str]:
     while start < len(text):
         end = min(start + chunk_size, len(text))
         piece = text[start:end]
-        if piece.strip():  # nunca chunk vazio
+        if piece.strip():  # never emit an empty chunk
             chunks.append(piece)
         if end >= len(text):
             break

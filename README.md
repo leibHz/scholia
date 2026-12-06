@@ -62,7 +62,7 @@ The complete list is in `.env.example`, and each option is explained in [docs/RU
 python -m pytest tests/ -v
 ```
 
-The suite has 126 tests and none of them calls a remote model. Embeddings in the tests come from a deterministic fake. The OCR tests run the real local RapidOCR engine and are skipped automatically if it is not installed. Sessions, the document scope, session routes, and AI language/tool contracts are tested. The full chat agent loop itself has no automated end-to-end tests at the moment. Check it with the `curl` examples in [docs/RUNNING.md](docs/RUNNING.md). The reason is explained in [docs/DECISIONS.md](docs/DECISIONS.md).
+The suite has 131 tests and none of them calls a remote model. Embeddings in the tests come from a deterministic fake. The OCR tests run the real local RapidOCR engine and are skipped automatically if it is not installed. Sessions, the document scope, session routes, and AI language/tool contracts are tested. The full chat agent loop itself has no automated end-to-end tests at the moment. Check it with the `curl` examples in [docs/RUNNING.md](docs/RUNNING.md). The reason is explained in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Documentation
 

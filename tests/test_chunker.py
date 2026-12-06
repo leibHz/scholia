@@ -48,6 +48,16 @@ class TestSplitPageText:
         with pytest.raises(ValueError):
             split_page_text("abc", 100, 150)
 
+    def test_chunk_size_invalido_tem_mensagem_em_ingles(self):
+        with pytest.raises(ValueError, match="^chunk_size must be positive$"):
+            split_page_text("abc", 0, 0)
+
+    def test_overlap_invalido_tem_mensagem_em_ingles(self):
+        with pytest.raises(
+            ValueError, match="^overlap must satisfy 0 <= overlap < chunk_size$"
+        ):
+            split_page_text("abc", 100, 100)
+
     def test_muitos_chunks_conservam_sobreposicao(self):
         text = make_text(5000)
         chunks = split_page_text(text, 800, 120)

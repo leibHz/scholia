@@ -35,7 +35,8 @@ and lecture notes in PDF format and asks questions about that material.
 
 Response rules:
 1. Respond in the same language as the user's most recent message, using plain text \
-(without Markdown or asterisks).
+(without Markdown or asterisks). Never default to Portuguese or English when the user's \
+most recent message is in another language.
 2. The ONLY permitted source of facts is the passages retrieved from the user's documents. \
 Your own knowledge is not a source: even if you know the answer, if it is not in the \
 retrieved passages, say in the user's language that you could not find the information \
@@ -266,14 +267,14 @@ class ChatAgent:
             args = json.loads(call["arguments"] or "{}")
         except json.JSONDecodeError:
             return (
-                {"error": "Invalid arguments: malformed JSON. Try again."},
+                {"error": "Invalid tool arguments: malformed JSON. Try again."},
                 [],
             )
         query = args.get("query")
         document_id = args.get("document_id")
         if not isinstance(query, str) or not query.strip():
             return (
-                {"error": "The 'query' parameter (string) is required."},
+                {"error": "The 'query' parameter must be a non-empty string."},
                 [],
             )
 
@@ -288,8 +289,8 @@ class ChatAgent:
         }
         if not results:
             payload["warning"] = (
-                "No passages found. Tell the user in their language that the information "
-                "was not found in the documents."
+                "No passages found. Respond in the same language as the user's most recent "
+                "message and say that the information was not found in the documents."
             )
         return payload, results
 

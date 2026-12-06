@@ -190,7 +190,7 @@ class LLMClient:
         except openai.BadRequestError as exc:
             if tools_requested and _looks_like_tool_error(exc):
                 raise ToolSupportError(
-                    f"provedor recusou tools durante o stream: {str(exc)[:300]}"
+                    f"Provider rejected tools during streaming: {str(exc)[:300]}"
                 ) from exc
             raise LLMProviderError(_friendly_error(exc, self.base_url)) from exc
         except openai.OpenAIError as exc:

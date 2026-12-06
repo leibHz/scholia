@@ -60,6 +60,13 @@ def test_chat_prompt_follows_the_latest_users_language():
     system_message = agent._build_messages([], "Hello")[0]["content"]
 
     assert "Respond in the same language as the user's most recent message" in system_message
+    assert "Never default to Portuguese or English" in system_message
+    for fixed_language_rule in (
+        "Responda sempre em português",
+        "Always respond in Brazilian Portuguese",
+        "Always respond in English",
+    ):
+        assert fixed_language_rule not in system_message
 
 
 def test_search_tool_schema_uses_english_names():
@@ -96,6 +103,7 @@ def test_execute_tool_reports_empty_results_in_english(run):
     assert set(payload) == {"results", "total", "warning"}
     assert payload["results"] == []
     assert "No passages found" in payload["warning"]
+    assert "Respond in the same language as the user's most recent message" in payload["warning"]
     assert sources == []
 
 
@@ -106,6 +114,24 @@ def test_figure_prompt_is_english_and_recognizes_the_empty_marker(run):
 
 
 def test_transcription_prompt_preserves_the_original_language(run):
-    client = make_vision_client("original language", "Texto original sem tradução.")
+    client = make_vision_client("Never translate the source text", "Texto original sem tradução.")
 
     assert run(client.describe(b"png", "transcribe")) == "Texto original sem tradução."
+
+
+def test_execute_tool_reports_malformed_json_in_english(run):
+    agent = ChatAgent(object(), EmptyRetriever())
+
+    payload, sources = run(agent._execute_tool({"arguments": "{bad json"}, None))
+
+    assert payload == {"error": "Invalid tool arguments: malformed JSON. Try again."}
+    assert sources == []
+
+
+def test_execute_tool_reports_a_missing_query_in_english(run):
+    agent = ChatAgent(object(), EmptyRetriever())
+
+    payload, sources = run(agent._execute_tool({"arguments": "{}"}, None))
+
+    assert payload == {"error": "The 'query' parameter must be a non-empty string."}
+    assert sources == []

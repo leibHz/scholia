@@ -46,7 +46,7 @@ flowchart TB
     EXTRACT --> OCR
     EXTRACT --> RENDER
     EXTRACT --> VIS
-    AGENT -->|"buscar_no_documento(consulta)"| RETR
+    AGENT -->|"search_documents(query)"| RETR
     RETR --> EMB
     ING --> EMB
     ING -->|"single transaction"| SQLITE
@@ -114,8 +114,8 @@ sequenceDiagram
     C-->>U: event: session (id and title)
     C->>A: stream(history, question, document_ids)
     A->>M: request with tools (if supported)
-    M-->>A: tool_call: buscar_no_documento(consulta)
-    A->>R: search(consulta, document_ids), returns TOP_K passages
+    M-->>A: tool_call: search_documents(query)
+    A->>R: search(query, document_ids), returns TOP_K passages
     A->>M: tool result (file, page, passage, score)
     M-->>A: answer tokens (streamed)
     A-->>U: event: token (text as it arrives)
@@ -141,7 +141,7 @@ Vectors from different models are never mixed in one search.
 A session is a saved conversation. It lives in three tables: `sessions` (title, timestamps, and an `all_documents` flag), `session_documents` (the documents it may search), and `messages` (each message with the sources used in the answer).
 
 - **Scope.** `all_documents = 1` means every document, including the ones uploaded later. Otherwise the model may search only the rows in `session_documents`. The foreign keys cascade, so deleting a document removes it from every scope. If that empties a scope, the scope stays empty. It never turns into "all documents" by accident, and `/chat` answers with HTTP 409 until a document is selected.
-- **Enforcement.** The scope is applied inside the retriever, not in the prompt. When the model asks for a specific document with `documento_id`, the request is intersected with the scope and can never widen it. The fallback mode (no tool calling) applies the same scope.
+- **Enforcement.** The scope is applied inside the retriever, not in the prompt. When the model asks for a specific document with `document_id`, the request is intersected with the scope and can never widen it. The fallback mode (no tool calling) applies the same scope.
 - **History.** The server owns it. `/chat` receives the question and the `session_id`, reads the last 10 messages from the database, and sends them to the model.
 - **Saving.** A question and its answer are saved together, in one transaction, after the answer finishes without errors. A failed, empty, or cancelled answer saves nothing, so the history never contains a question without an answer. The title comes from the first question unless one was set.
 - **Cleanup.** A conversation with no saved message is hidden from the list. A conversation created by `/chat` itself is deleted if its first answer fails, and empty ones older than a day are removed at startup.

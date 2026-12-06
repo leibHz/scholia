@@ -30,7 +30,7 @@ PROMPT_FIGURES = (
 PROMPT_TRANSCRIBE = (
     "This is a page from study material without selectable text. Faithfully transcribe "
     "all text on the page in its original language, using plain text and preserving the "
-    "reading order. Do not translate the source text. For figures, charts, and tables, "
+    "reading order. Never translate the source text. For figures, charts, and tables, "
     "add a short English description in brackets with the relevant data. Do not add comments."
 )
 

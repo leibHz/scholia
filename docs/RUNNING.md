@@ -25,9 +25,9 @@ Open http://localhost:8000. The Swagger documentation is at http://localhost:800
 If a required variable is missing or invalid, the app does not start. It prints every problem in one message, for example:
 
 ```
-Configuração inválida. Corrija o arquivo .env:
-- LLM_MODEL não configurado. Defina o modelo no arquivo .env.
-- VISION_ENABLED=true exige VISION_BASE_URL, VISION_MODEL. Para desligar a visão, use VISION_ENABLED=false.
+Invalid configuration. Fix the .env file:
+- LLM_MODEL is not configured. Set the model in the .env file.
+- VISION_ENABLED=true requires VISION_BASE_URL, VISION_MODEL. To disable vision, use VISION_ENABLED=false.
 ```
 
 ## Choosing a scenario
@@ -264,9 +264,9 @@ No test calls a remote model. The OCR tests use the local RapidOCR engine. If it
 
 ## Troubleshooting
 
-- **"modelo de visão não encontrado (verifique VISION_MODEL)".** Check `VISION_MODEL` for a typo. Model names are case-sensitive.
-- **"modelo recusou a imagem".** The model does not accept image input. Pick a multimodal model.
+- **"Vision model not found (check VISION_MODEL)".** Check `VISION_MODEL` for a typo. Model names are case-sensitive.
+- **"The model rejected the image".** The model does not accept image input. Pick a multimodal model.
 - **Documents show `desatualizado`.** The embedding model or profile changed. Run `POST /documents/reindex`.
-- **"PDF sem texto extraível, mesmo com OCR".** The pages may be too blurred for OCR. Try `OCR_DPI=300`, or enable the vision model.
-- **"Nenhum documento selecionado nesta conversa" (HTTP 409, `empty_scope`).** The conversation is limited to documents that were deleted or deselected. Tick at least one document in the left panel, or send `{"document_ids": null}` in a `PATCH` to use all of them.
+- **"This PDF has no extractable text, even with OCR".** The pages may be too blurred for OCR. Try `OCR_DPI=300`, or enable the vision model.
+- **"No documents are selected in this conversation" (HTTP 409, `empty_scope`).** The conversation is limited to documents that were deleted or deselected. Tick at least one document in the left panel, or send `{"document_ids": null}` in a `PATCH` to use all of them.
 - **The first OCR run is slow.** The models load on the first page that needs OCR. Later pages are faster.
